@@ -1,0 +1,22 @@
+{
+  "name": "voro-qr-restaurant-system",
+  "version": "1.0.0",
+  "description": "Restaurant Management System with Captain Requests and PWA Features",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Static site - no build needed'",
+    "start": "echo 'Static site - serve files directly'",
+    "deploy": "echo 'Deploy to Cloudflare Pages'"
+  },
+  "keywords": [
+    "restaurant",
+    "management",
+    "pwa",
+    "captain-requests",
+    "notifications"
+  ],
+  "author": "Al-Abd Software Company",
+  "license": "MIT",
+  "devDependencies": {},
+  "dependencies": {}
+}

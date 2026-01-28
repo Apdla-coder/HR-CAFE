@@ -1,0 +1,37 @@
+# Cloudflare Pages Redirects - FIXED
+
+# Specific HTML files first (exact matches)
+/admin.html         /admin.html         200
+/captain-requests.html    /captain-requests.html    200
+/menu.html          /menu.html          200
+/super-admin.html   /super-admin.html   200
+/cashier.html       /cashier.html       200
+/products.html      /products.html      200
+/register.html      /register.html      200
+/submit-captain-request.html    /submit-captain-request.html    200
+/captain-notifications.html    /captain-notifications.html     200
+
+# PWA and JS files
+/manifest.json      /manifest.json      200
+/sw.js             /sw.js              200
+/config.js         /config.js          200  
+/database.js       /database.js        200
+/admin-script.js   /admin-script.js    200
+/super-admin-script.js    /super-admin-script.js    200
+/cashier.js        /cashier.js         200
+/order-system.js   /order-system.js    200
+/product-ratings.js      /product-ratings.js       200
+/performance-optimizations.js   /performance-optimizations.js   200
+
+# Assets directory
+/assets/*          /assets/:splat      200
+
+# CSS files
+/style.css         /style.css          200
+/assets/css/*      /assets/css/:splat  200
+
+# Favicon and images (if any)
+/favicon.ico       /favicon.ico        200
+
+# Root index
+/                  /index.html         200

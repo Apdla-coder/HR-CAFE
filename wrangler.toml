@@ -1,0 +1,28 @@
+name = "voro-qr"
+compatibility_date = "2024-01-01"
+
+[env.production]
+name = "voro-qr-production"
+
+[[env.production.routes]]
+pattern = "voro-qr.pages.dev/*"
+
+# Static file serving
+[build]
+command = ""
+cwd = ""
+watch_dir = ""
+
+# Assets
+[assets]
+bucket = "."
+include = ["**/*"]
+
+# Pages configuration  
+[pages]
+build_cwd = "."
+build_output_dir = "."
+build_command = ""
+
+# Compatibility flags
+compatibility_flags = ["nodejs_compat"]

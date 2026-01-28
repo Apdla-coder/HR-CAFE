@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, orientation=portrait">
+    <title>لوحة التحكم - إدارة المطعم</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+    
+    <!-- DNS Prefetch for faster resource loading -->
+    <link rel="dns-prefetch" href="//cdn.tailwindcss.com">
+    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
+    
+    <!-- Load TailwindCSS with defer for better performance -->
+    <script defer src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Cloudinary Upload Widget -->
+    <script src="https://upload-widget.cloudinary.com/global/all.js" type="text/javascript"></script>
+    
+    <!-- Meta tags for better performance -->
+    <meta name="theme-color" content="#f97316">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .modal { display: none !important; }
+        .modal.active { display: flex !important; align-items: center; justify-content: center; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-clamp: 2; }
+        
+        /* Sidebar transition */
+        .sidebar-transition { transition: transform 0.3s ease-in-out; }
+        .sidebar-hidden { transform: translateX(100%); }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Modern Pulse Loader */
+        .loader-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        .pulse-loader {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border-radius: 50%;
+            position: relative;
+            animation: pulse 1.2s ease-out infinite;
+            will-change: transform, box-shadow;
+        }
+        .pulse-loader::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: inherit;
+            border-radius: 50%;
+            z-index: -1;
+            opacity: 0.7;
+            animation: ripple 1.2s ease-out infinite;
+            will-change: transform, opacity;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.7); }
+            50% { transform: scale(1); box-shadow: 0 0 20px 0 rgba(234, 88, 12, 0.3); }
+            100% { transform: scale(0.8); }
+        }
+        @keyframes ripple {
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        /* Performance Optimizations */
+        img { 
+            loading: lazy; 
+            will-change: auto;
+        }
+        .bg-gray-200 { 
+            content-visibility: auto; 
+            contain-intrinsic-size: auto 200px;
+        }
+        
+        /* Hardware acceleration for smooth animations */
+        .pulse-loader,
+        .sidebar-transition,
+        .tab-active {
+            will-change: transform;
+        }
+        
+        /* Reduce repaints */
+        * {
+            backface-visibility: hidden;
+        }
+        
+        /* Cloudinary Upload Button Style */
+        .cloudinary-button {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cloudinary-button:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* Image preview styles */
+        .image-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #e5e7eb;
+            transition: border-color 0.3s ease;
+        }
+        .image-preview:hover {
+            border-color: #f97316;
+        }
+        
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Critical rendering path optimization */
+        .tab-active {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border-left: 4px solid #ea580c;
+            transform: translateZ(0);
+        }
+        
+        /* Preload critical resources */
+        .preload-critical {
+            font-display: swap;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Edit Category Modal -->
+    <div id="editCategoryModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4">✏️ تعديل الفئة</h3>
+            <input type="hidden" id="editCatId">
+            <div class="space-y-4">
+                <input type="text" id="editCatNameAr" placeholder="اسم الفئة بالعربي" class="w-full px-4 py-2 border rounded-lg">
+                <input type="text" id="editCatNameEn" placeholder="Category Name" class="w-full px-4 py-2 border rounded-lg">
+                
+                <!-- Image Upload Section -->
+                <div class="space-y-3 border rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-sm">📸 صورة الفئة</h4>
+                    <div class="flex items-center gap-3">
+                        <input type="file" id="editCatImageFile" accept="image/*" class="flex-1 px-3 py-2 border rounded-lg text-sm" onchange="updateCategoryImagePreview(this)">
+                        <img id="editCatImagePreview" src="" alt="معاينة" class="w-16 h-16 rounded border object-cover hidden">
+                    </div>
+                    <button type="button" onclick="uploadCategoryImage()" class="w-full bg-amber-600 text-white py-2 rounded-lg hover:bg-amber-700 text-sm font-medium">
+                        📤 رفع الصورة
+                    </button>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button onclick="updateCategory()" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">
+                        حفظ التعديلات
+                    </button>
+                    <button onclick="closeEditCategoryModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manage Sections Modal -->
+    <div id="manageSectionsModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4">📂 إدارة الأقسام</h3>
+            <input type="hidden" id="manageSectionsCatId">
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <label class="block font-semibold">إضافة قسم جديد:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="newSectionName" placeholder="اسم القسم" class="flex-1 px-3 py-2 border rounded-lg">
+                        <button onclick="addSectionToCategory()" class="bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700">
+                            ➕ إضافة
+                        </button>
+                    </div>
+                </div>
+                <div class="border-t pt-3">
+                    <label class="block font-semibold mb-2">الأقسام الحالية:</label>
+                    <div id="currentSectionsList" class="space-y-2"></div>
+                </div>
+                <button onclick="closeManageSectionsModal()" class="w-full bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">
+                    تم
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">✏️ تعديل المنتج</h3>
+            <input type="hidden" id="editProdId">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <select id="editProdCategory" class="px-4 py-2 border rounded-lg">
+                    <option value="">اختر الفئة</option>
+                </select>
+                <select id="editProdSection" class="px-4 py-2 border rounded-lg">
+                    <option value="">اختر القسم (اختياري)</option>
+                </select>
+                <input type="text" id="editProdNameAr" placeholder="اسم المنتج بالعربي" class="px-4 py-2 border rounded-lg">
+                <input type="text" id="editProdNameEn" placeholder="Product Name" class="px-4 py-2 border rounded-lg">
+                <input type="number" step="0.01" id="editProdPrice" placeholder="السعر" class="px-4 py-2 border rounded-lg">
+                <textarea id="editProdDescAr" placeholder="الوصف بالعربي" class="px-4 py-2 border rounded-lg col-span-2" rows="2"></textarea>
+                
+                <!-- Image Upload Section -->
+                <div class="col-span-2 space-y-3 border rounded-lg p-4 bg-gray-50">
+                    <h4 class="font-semibold text-sm">📸 صورة المنتج</h4>
+                    <div class="flex flex-col gap-3">
+                        <button onclick="uploadProductImageToCloudinary('edit')" id="editProductCloudinaryBtn" class="cloudinary-button self-start">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            📤 رفع عبر Cloudinary
+                        </button>
+                        <input type="hidden" id="editProdImageUrl" value="">
+                        <img id="editProdImagePreview" src="" alt="معاينة" class="image-preview hidden">
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <label class="flex items-center gap-2">
+                        <input type="checkbox" id="editProdFeatured" class="w-4 h-4">
+                        <span>منتج مميز ⭐</span>
+                    </label>
+                </div>
+
+                <!-- Edit Product Add-ons / Extras -->
+                <div class="col-span-2">
+                    <div class="border rounded-lg p-4 bg-gray-50">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold">➕ إضافات المنتج (Add-ons)</h4>
+                            <button type="button" onclick="addExtraRow('edit')" class="px-3 py-1 bg-amber-600 text-white rounded text-sm">إضافة</button>
+                        </div>
+                        <div id="editProdExtrasContainer" class="space-y-2"></div>
+                        <input type="hidden" id="editProdExtras" value="[]">
+                        <p class="text-xs text-gray-500 mt-2">عند الحفظ ستُرسل الإضافات كمصفوفة JSON.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button onclick="updateProduct()" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">
+                    حفظ التعديلات
+                </button>
+                <button onclick="closeEditProductModal()" class="flex-1 bg-gray-500 text-white py-2 rounded-lg hover:bg-gray-600">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingOverlay" class="hidden fixed inset-0 bg-white bg-opacity-90 backdrop-blur-sm z-50 flex flex-col items-center justify-center">
+        <div class="loader-container">
+            <div class="pulse-loader"></div>
+        </div>
+        <p class="font-medium text-gray-700 mt-4">جارٍ تحميل البيانات...</p>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-gradient-to-b from-amber-900 to-orange-900 text-white hidden md:flex flex-col sidebar-transition">
+            <div class="p-6 text-2xl font-bold border-b border-amber-800 bg-amber-800/30">
+                <i class="fas fa-utensils ml-3"></i>
+                لوحة المطعم
+            </div>
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <button onclick="showTab('dashboard')" id="tabDashboard" class="w-full flex items-center p-3 tab-active rounded-lg transition-all duration-200 hover:bg-amber-800/30">
+                    <i class="fas fa-home ml-3 w-5"></i> 
+                    <span>الرئيسية</span>
+                </button>
+                <button onclick="showTab('categories')" id="tabCategories" class="w-full flex items-center p-3 hover:bg-amber-800/30 rounded-lg transition-all duration-200">
+                    <i class="fas fa-folder ml-3 w-5"></i> 
+                    <span>إدارة الفئات</span>
+                </button>
+                <button onclick="showTab('products')" id="tabProducts" class="w-full flex items-center p-3 hover:bg-amber-800/30 rounded-lg transition-all duration-200">
+                    <i class="fas fa-box ml-3 w-5"></i> 
+                    <span>إدارة المنتجات</span>
+                </button>
+                <button onclick="showTab('reviews')" id="tabReviews" class="w-full flex items-center p-3 hover:bg-amber-800/30 rounded-lg transition-all duration-200">
+                    <i class="fas fa-star ml-3 w-5"></i> 
+                    <span>التقييمات</span>
+                </button>
+                <button onclick="showTab('settings')" id="tabSettings" class="w-full flex items-center p-3 hover:bg-amber-800/30 rounded-lg transition-all duration-200">
+                    <i class="fas fa-cog ml-3 w-5"></i> 
+                    <span>الإعدادات</span>
+                </button>
+                <button onclick="openCaptainRequests()" class="w-full flex items-center p-3 hover:bg-amber-800/30 rounded-lg transition-all duration-200">
+                    <i class="fas fa-bell ml-3 w-5"></i> 
+                    <span>إشعارات الكابتن</span>
+                </button>
+            </nav>
+            <div class="p-4 border-t border-amber-800 text-sm text-amber-300 text-center">
+                <p>VORO-QR v2.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 flex flex-col overflow-y-auto">
+            
+            <!-- Top Header -->
+            <header class="bg-white shadow-sm p-4 flex justify-between items-center border-b">
+                <div class="flex items-center">
+                    <button onclick="toggleSidebar()" class="md:hidden text-gray-600 hover:text-amber-600 ml-4">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <div class="relative w-64">
+                        <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" placeholder="بحث في القائمة..." class="w-full pr-10 pl-4 py-2 border rounded-full bg-gray-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all">
+                    </div>
+                </div>
+                
+                <!-- Action Buttons & User -->
+                <div class="flex items-center space-x-reverse space-x-4">
+                    <button onclick="openMenuLink()" class="hidden md:flex items-center px-3 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors text-sm">
+                        <i class="fas fa-eye ml-2"></i> عرض القائمة
+                    </button>
+                    <button onclick="copyMenuLink()" class="hidden md:flex items-center px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm">
+                        <i class="fas fa-copy ml-2"></i> نسخ الرابط
+                    </button>
+                    <button onclick="copyCaptainLink()" class="hidden md:flex items-center px-3 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-colors text-sm">
+                        <i class="fas fa-link ml-2"></i> رابط الكابتن
+                    </button>
+                    
+                    <!-- User Dropdown -->
+                    <div class="relative">
+                        <button onclick="toggleUserDropdown()" class="flex items-center text-gray-600 hover:text-amber-600 transition-colors">
+                            <img src="https://ui-avatars.com/api/?name=User&background=f97316&color=fff" class="w-10 h-10 rounded-full border-2 border-gray-200 hover:border-amber-300 transition-colors">
+                            <div class="hidden md:block mr-3 text-right">
+                                <p class="text-sm font-medium" id="userName">مستخدم</p>
+                                <p class="text-xs text-gray-500">مدير المطعم</p>
+                            </div>
+                            <i class="fas fa-chevron-down mr-2 text-xs hidden md:block"></i>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div id="userDropdown" class="hidden absolute left-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
+                            <button onclick="showTab('settings')" class="w-full flex items-center px-4 py-2 text-gray-700 hover:bg-amber-50 transition-colors text-right">
+                                <i class="fas fa-user-cog ml-3"></i> الملف الشخصي
+                            </button>
+                            <hr class="my-2">
+                            <button id="logoutBtn" class="w-full flex items-center px-4 py-2 text-red-600 hover:bg-red-50 transition-colors text-right">
+                                <i class="fas fa-sign-out-alt ml-3"></i> تسجيل خروج
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 overflow-y-auto">
+                <!-- Dashboard Content -->
+                <div id="dashboardTab" class="space-y-6">
+                    <!-- Welcome Header -->
+                    <div class="bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-xl p-6">
+                        <h1 class="text-2xl font-bold">مرحباً بك في لوحة التحكم 🍽️</h1>
+                        <p class="text-amber-100 mt-2">إدارة شاملة لمطعمك وقوائم الطعام</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-blue-500">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-blue-100 rounded-lg">
+                                    <i class="fas fa-folder text-blue-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <p class="text-gray-500 text-sm">إجمالي الفئات</p>
+                                    <h3 class="text-2xl font-bold mt-1" id="totalCategories">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-green-500">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-green-100 rounded-lg">
+                                    <i class="fas fa-box text-green-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <p class="text-gray-500 text-sm">إجمالي المنتجات</p>
+                                    <h3 class="text-2xl font-bold mt-1" id="totalProducts">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-yellow-500">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-yellow-100 rounded-lg">
+                                    <i class="fas fa-star text-yellow-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <p class="text-gray-500 text-sm">متوسط التقييم</p>
+                                    <h3 class="text-2xl font-bold mt-1" id="avgRating">4.5</h3>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-r-4 border-purple-500">
+                            <div class="flex items-center">
+                                <div class="p-3 bg-purple-100 rounded-lg">
+                                    <i class="fas fa-eye text-purple-600 text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <p class="text-gray-500 text-sm">زوار القائمة</p>
+                                    <h3 class="text-2xl font-bold mt-1">1,240</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+                            <h4 class="font-bold text-gray-700 flex items-center">
+                                <i class="fas fa-bolt text-amber-600 ml-2"></i>
+                                إجراءات سريعة
+                            </h4>
+                        </div>
+                        <div class="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <button onclick="showTab('categories')" class="flex flex-col items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors group">
+                                <i class="fas fa-plus-circle text-blue-600 text-2xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-blue-700 font-medium">إضافة فئة جديدة</span>
+                            </button>
+                            
+                            <button onclick="showTab('products')" class="flex flex-col items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors group">
+                                <i class="fas fa-box-open text-green-600 text-2xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-green-700 font-medium">إضافة منتج جديد</span>
+                            </button>
+                            
+                            <button onclick="openMenuLink()" class="flex flex-col items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors group">
+                                <i class="fas fa-external-link-alt text-purple-600 text-2xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-purple-700 font-medium">عرض القائمة</span>
+                            </button>
+                            
+                            <button onclick="showTab('settings')" class="flex flex-col items-center p-4 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors group">
+                                <i class="fas fa-cogs text-amber-600 text-2xl mb-2 group-hover:scale-110 transition-transform"></i>
+                                <span class="text-amber-700 font-medium">إعدادات المطعم</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+                            <h4 class="font-bold text-gray-700 flex items-center">
+                                <i class="fas fa-clock text-amber-600 ml-2"></i>
+                                النشاط الأخير
+                            </h4>
+                            <button class="text-sm text-amber-600 font-semibold hover:underline">عرض الكل</button>
+                        </div>
+                        <div class="divide-y divide-gray-100" id="recentActivity">
+                            <!-- Activity items will be loaded here -->
+                            <div class="p-4 flex items-center text-gray-500 text-center">
+                                <i class="fas fa-info-circle ml-2"></i>
+                                لا توجد أنشطة حديثة
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories Tab -->
+            <div id="categoriesTab" class="hidden space-y-6">
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">➕ إضافة فئة جديدة</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="catNameAr" placeholder="اسم الفئة بالعربي *" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        <input type="text" id="catNameEn" placeholder="Category Name (English)" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                    </div>
+                    
+                    <!-- Image Upload Section -->
+                    <div class="mt-4 space-y-3 border rounded-lg p-4 bg-gray-50">
+                        <h4 class="font-semibold text-sm">📸 صورة الفئة (اختياري)</h4>
+                        <div class="flex items-center gap-3">
+                            <input type="file" id="catImageFile" accept="image/*" class="flex-1 px-3 py-2 border rounded-lg text-sm" onchange="updateNewCategoryImagePreview(this)">
+                            <img id="catImagePreview" src="" alt="معاينة" class="w-16 h-16 rounded border object-cover hidden">
+                        </div>
+                        <button type="button" onclick="uploadNewCategoryImage()" class="w-full bg-amber-600 text-white py-2 rounded-lg hover:bg-amber-700 text-sm font-medium">
+                            📤 رفع الصورة
+                        </button>
+                    </div>
+                    
+                    <button onclick="addCategory()" class="mt-4 bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 w-full md:w-auto">
+                        ➕ إضافة الفئة
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">📋 الفئات الموجودة (<span id="categoriesCount">0</span>)</h2>
+                    <div id="categoriesList" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">📂 إضافة قسم إلى فئة</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <select id="sectionCategorySelect" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                            <option value="">اختر الفئة *</option>
+                        </select>
+                        <input type="text" id="newSectionInput" placeholder="اسم القسم الجديد *" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                    </div>
+                    <button onclick="quickAddSection()" class="mt-4 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 w-full md:w-auto">
+                        ➕ إضافة القسم
+                    </button>
+                    <div id="selectedCategorySections" class="mt-6 p-4 bg-gray-50 rounded-lg border hidden">
+                        <p class="font-semibold mb-3">الأقسام الحالية:</p>
+                        <div id="sectionsList" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>            <div id="productsTab" class="hidden space-y-6">
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">➕ إضافة منتج جديد</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <select id="prodCategory" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                            <option value="">اختر الفئة *</option>
+                        </select>
+                        <select id="prodSection" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                            <option value="">اختر القسم (اختياري)</option>
+                        </select>
+                        <input type="text" id="prodNameAr" placeholder="اسم المنتج بالعربي *" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        <input type="text" id="prodNameEn" placeholder="Product Name (English)" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        <input type="number" step="0.01" id="prodPrice" placeholder="السعر *" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        <textarea id="prodDescAr" placeholder="الوصف بالعربي" class="px-4 py-2 border rounded-lg col-span-1 md:col-span-2 focus:border-amber-500 focus:outline-none" rows="2"></textarea>
+                        
+                        <!-- Image Upload Section -->
+                        <div class="col-span-1 md:col-span-2 space-y-3 border rounded-lg p-4 bg-gray-50">
+                            <h4 class="font-semibold text-sm">📸 صورة المنتج (اختياري)</h4>
+                            <div class="flex flex-col gap-3">
+                                <button onclick="uploadProductImageToCloudinary('add')" id="addProductCloudinaryBtn" class="cloudinary-button self-start">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    📤 رفع عبر Cloudinary
+                                </button>
+                                <input type="hidden" id="prodImageUrl" value="">
+                                <img id="prodImagePreview" src="" alt="معاينة" class="image-preview hidden">
+                            </div>
+                        </div>
+
+                        <div class="col-span-1 md:col-span-2">
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="prodFeatured" class="w-4 h-4">
+                                <span>منتج مميز ⭐</span>
+                            </label>
+                        </div>
+                
+                        <!-- Product Add-ons / Extras -->
+                        <div class="col-span-1 md:col-span-2">
+                            <div class="border rounded-lg p-4 bg-gray-50">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h4 class="font-semibold">➕ إضافات المنتج (Add-ons)</h4>
+                                    <button type="button" onclick="addExtraRow('add')" class="px-3 py-1 bg-amber-600 text-white rounded text-sm">إضافة</button>
+                                </div>
+                                <div id="prodExtrasContainer" class="space-y-2"></div>
+                                <input type="hidden" id="prodExtras" value="[]">
+                                <p class="text-xs text-gray-500 mt-2">اكتب اسم الإضافة وسعرها. ستُرسل الإضافات كمصفوفة JSON.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="addProduct()" class="mt-4 bg-amber-600 text-white px-6 py-2 rounded-lg hover:bg-amber-700 w-full md:w-auto">
+                        ➕ إضافة المنتج
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <div class="flex justify-between items-center mb-4 flex-wrap gap-4">
+                        <h2 class="text-xl md:text-2xl font-bold">📦 المنتجات (<span id="productsCount">0</span>)</h2>
+                        <div class="flex gap-2 flex-wrap">
+                            <select id="filterCategory" onchange="filterProducts()" class="px-3 py-1 border rounded-lg text-sm">
+                                <option value="all">كل الفئات</option>
+                            </select>
+                            <select id="filterSection" onchange="filterProducts()" class="px-3 py-1 border rounded-lg text-sm">
+                                <option value="all">كل الأقسام</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="productsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settingsTab" class="hidden space-y-6">
+                <!-- Restaurant Basic Info -->
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">🏪 معلومات المطعم</h2>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="restNameAr" placeholder="اسم المطعم بالعربي *" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                            <input type="text" id="restNameEn" placeholder="Restaurant Name (English)" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                            <input type="text" id="restCurrency" placeholder="العملة (مثال: ج.م)" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                            <input type="text" id="restWhatsapp" placeholder="رقم الواتساب (201234567890)" class="px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Media Links -->
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">📱 وسائل التواصل الاجتماعي</h2>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="primaryColor" class="block text-sm font-medium text-gray-700 mb-1">🎨 اللون الأساسي</label>
+                                <input type="color" id="primaryColor" name="primary_color" class="w-full h-12 p-1 border-gray-300 rounded-lg cursor-pointer">
+                            </div>
+                            <div>
+                                <label for="currency" class="block text-sm font-medium text-gray-700 mb-1">💵 العملة</label>
+                                <input type="text" id="currency" name="currency" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-amber-500 focus:border-amber-500 sm:text-sm" placeholder="e.g., ج.م, ريال"> 
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold mb-4 text-gray-800">🖼️ بانر الإعلانات (حد أقصى 3 صور)</h3>
+                            <div class="p-4 border rounded-lg bg-gray-50 space-y-4">
+                                <div id="adBannersPreviewContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 min-h-[100px]">
+                                    <!-- Image previews will be injected here -->
+                                </div>
+                                <div>
+                                    <label for="adBannerFiles" class="block text-sm font-medium text-gray-700 mb-1">رفع صور جديدة</label>
+                                    <input type="file" id="adBannerFiles" accept="image/*" multiple onchange="handleBannerImageUpload(this.files)" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100"/>
+                                    <p class="text-xs text-gray-500 mt-1">يمكنك تحديد أكثر من صورة في المرة الواحدة.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold mb-4 text-gray-800">📱 روابط الإعلانات من وسائل التواصل الاجتماعي</h3>
+                            <div class="p-4 border rounded-lg bg-gray-50 space-y-4">
+                                <div>
+                                    <label for="socialAdImage" class="block text-sm font-medium text-gray-700 mb-1">📸 رابط إعلان صورة (إنستجرام/فيسبوك/غيرها)</label>
+                                    <input type="url" id="socialAdImage" placeholder="https://instagram.com/p/..." class="w-full px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none text-sm"/>
+                                    <p class="text-xs text-gray-500 mt-1">سيتم عرض هذه الصورة في البانر إذا تم إدخال الرابط</p>
+                                </div>
+                                <div>
+                                    <label for="socialAdVideo" class="block text-sm font-medium text-gray-700 mb-1">🎥 رابط إعلان فيديو (تيك توك/انستجرام/يوتيوب/غيرها)</label>
+                                    <input type="url" id="socialAdVideo" placeholder="https://tiktok.com/@..." class="w-full px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none text-sm"/>
+                                    <p class="text-xs text-gray-500 mt-1">سيتم عرض هذا الفيديو في البانر إذا تم إدخال الرابط</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">📘 فيسبوك</label>
+                            <input type="text" id="restFacebook" placeholder="https://facebook.com/yourpage" class="w-full px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">📸 إنستجرام</label>
+                            <input type="text" id="restInstagram" placeholder="https://instagram.com/yourpage" class="w-full px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">🎵 تيك توك</label>
+                            <input type="text" id="restTiktok" placeholder="https://tiktok.com/@yourpage" class="w-full px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Identity & Theme -->
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-xl md:text-2xl font-bold mb-4">🎨 الهوية البصرية والمظهر</h2>
+                    <div class="space-y-6">
+                        <!-- Logo Section -->
+                        <div class="border-b pb-6">
+                            <h3 class="text-lg font-semibold mb-4">🖼️ الشعار (اللوجو)</h3>
+                            <div class="space-y-4">
+                                <!-- Cloudinary Upload -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">رفع الصورة عبر Cloudinary</label>
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <button onclick="uploadLogoToCloudinary()" id="uploadLogoCloudinaryBtn" class="cloudinary-button">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            📤 رفع عبر Cloudinary
+                                        </button>
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2">💡 رفع آمن وسريع عبر Cloudinary</p>
+                                </div>
+
+                                <!-- Preview -->
+                                <div class="flex justify-center">
+                                    <div id="logoPreview" class="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden border-2 border-dashed border-gray-300">
+                                        <span class="text-gray-400 text-3xl">📷</span>
+                                    </div>
+                                </div>
+
+                                <!-- URL Input -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">أو أدخل رابط مباشر</label>
+                                    <input type="text" id="restLogo" placeholder="https://example.com/logo.png" class="w-full px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none text-sm">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Color Theme Section -->
+                        <div class="border-b pb-6">
+                            <h3 class="text-lg font-semibold mb-4">🎯 ألوان الموضوع</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Primary Color -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">اللون الأساسي</label>
+                                    <div class="flex gap-3 items-center">
+                                        <input type="color" id="restPrimaryColor" class="w-16 h-12 border rounded-lg cursor-pointer">
+                                        <input type="text" id="restPrimaryColorHex" placeholder="#D97706" class="flex-1 px-4 py-2 border rounded-lg focus:border-amber-500 focus:outline-none text-sm font-mono">
+                                    </div>
+                                    <p class="text-xs text-gray-500 mt-2">يتم استخدام هذا اللون في الزر الرئيسي والعناوين والتفاصيل المهمة</p>
+                                </div>
+
+                                <!-- Preview Box -->
+                                <div>
+                                    <label class="block text-sm font-medium mb-2">معاينة</label>
+                                    <div id="colorPreview" class="h-12 rounded-lg border-2 border-gray-300 flex items-center justify-center text-white font-bold">
+                                        معاينة اللون
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Theme Presets -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4">🎭 نماذج الألوان الجاهزة</h3>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                                <button onclick="applyColorTheme('#D97706')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #D97706; color: white;" title="البرتقالي (الافتراضي)">
+                                    <span class="text-sm font-medium">🍊 برتقالي</span>
+                                </button>
+                                <button onclick="applyColorTheme('#EF4444')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #EF4444; color: white;" title="أحمر">
+                                    <span class="text-sm font-medium">❤️ أحمر</span>
+                                </button>
+                                <button onclick="applyColorTheme('#8B5CF6')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #8B5CF6; color: white;" title="بنفسجي">
+                                    <span class="text-sm font-medium">💜 بنفسجي</span>
+                                </button>
+                                <button onclick="applyColorTheme('#06B6D4')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #06B6D4; color: white;" title="سماوي">
+                                    <span class="text-sm font-medium">🔵 سماوي</span>
+                                </button>
+                                <button onclick="applyColorTheme('#10B981')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #10B981; color: white;" title="أخضر">
+                                    <span class="text-sm font-medium">💚 أخضر</span>
+                                </button>
+                                <button onclick="applyColorTheme('#F59E0B')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #F59E0B; color: white;" title="ذهبي">
+                                    <span class="text-sm font-medium">⭐ ذهبي</span>
+                                </button>
+                                <button onclick="applyColorTheme('#EC4899')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #EC4899; color: white;" title="وردي">
+                                    <span class="text-sm font-medium">🌸 وردي</span>
+                                </button>
+                                <button onclick="applyColorTheme('#6366F1')" class="p-3 rounded-lg border-2 hover:border-gray-400 transition-all" style="background-color: #6366F1; color: white;" title="نيلي">
+                                    <span class="text-sm font-medium">💎 نيلي</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6 flex gap-3">
+                    <button onclick="saveSettings()" class="bg-amber-600 text-white px-8 py-3 rounded-lg hover:bg-amber-700 font-semibold flex items-center gap-2 transition-colors">
+                        💾 حفظ جميع الإعدادات
+                    </button>
+                    <button onclick="resetSettings()" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400 font-semibold transition-colors">
+                        🔄 إعادة تعيين
+                    </button>
+                </div>
+            </div>
+
+            <!-- Reviews Tab -->
+            <div id="reviewsTab" class="hidden space-y-6">
+                <div class="bg-white rounded-lg shadow-md p-4 md:p-6">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                        ⭐ تقييمات العملاء
+                        <span class="text-sm font-normal text-gray-600">(<span id="reviewsCount">0</span> تقييم)</span>
+                    </h2>
+
+                    <!-- Filter Buttons -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <button onclick="filterReviews('all')" id="filterAllBtn" class="px-4 py-2 rounded-lg bg-amber-100 text-amber-700 font-semibold border border-amber-300 ring-2 ring-amber-500 ring-offset-2">📊 الكل</button>
+                        <button onclick="filterReviews('pending')" id="filterPendingBtn" class="px-4 py-2 rounded-lg bg-yellow-100 text-yellow-700 font-semibold border border-yellow-300">⏳ قيد المراجعة</button>
+                        <button onclick="filterReviews('approved')" id="filterApprovedBtn" class="px-4 py-2 rounded-lg bg-green-100 text-green-700 font-semibold border border-green-300">✅ موافق عليه</button>
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div id="reviewsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Review cards will be injected here -->
+                    </div>
+                </div>
+            </div>
+            
+            </div> <!-- End of p-6 overflow-y-auto -->
+        </main> <!-- End of main -->
+    </div> <!-- End of flex h-screen -->
+
+    <script>
+        // Basic utility functions
+        function showTab(tab) {
+            ['categories', 'products', 'settings', 'reviews'].forEach(t => {
+                const tabEl = document.getElementById(`${t}Tab`);
+                if (tabEl) tabEl.classList.add('hidden');
+                const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (btn) {
+                    btn.classList.remove('border-b-2', 'border-amber-600', 'text-amber-600');
+                    btn.classList.add('text-gray-600');
+                }
+            });
+            
+            const tabEl = document.getElementById(`${tab}Tab`);
+            if (tabEl) tabEl.classList.remove('hidden');
+            
+            const activeBtn = document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-b-2', 'border-amber-600', 'text-amber-600');
+                activeBtn.classList.remove('text-gray-600');
+            }
+        }
+    </script>
+
+    <script>
+        // Basic utility functions
+        function showTab(tab) {
+            ['categories', 'products', 'settings', 'reviews'].forEach(t => {
+                const tabEl = document.getElementById(`${t}Tab`);
+                if (tabEl) tabEl.classList.add('hidden');
+                const btn = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (btn) {
+                    btn.classList.remove('border-b-2', 'border-amber-600', 'text-amber-600');
+                    btn.classList.add('text-gray-600');
+                }
+            });
+            
+            const tabEl = document.getElementById(`${tab}Tab`);
+            if (tabEl) tabEl.classList.remove('hidden');
+            
+            const activeBtn = document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-b-2', 'border-amber-600', 'text-amber-600');
+                activeBtn.classList.remove('text-gray-600');
+            }
+        }
+    </script>
+
+    <!-- Load configuration and database modules -->
+    <script src="performance-optimizations.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="config.js"></script>
+    <script src="database.js"></script>
+    <script src="admin-script.js"></script>
+
+    <!-- Account Security Functions -->
+    <script>
+        // تحميل البريد الإلكتروني الحالي عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', async function() {
+            await loadCurrentUserData();
+            
+            // إضافة event listener لزر تسجيل الخروج
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    if (confirm('هل تريد تسجيل الخروج؟')) {
+                        localStorage.removeItem('userId');
+                        localStorage.removeItem('userEmail');
+                        localStorage.removeItem('restaurantId');
+                        localStorage.removeItem('isLoggedIn');
+                        localStorage.removeItem('userFullName');
+                        window.location.href = 'index.html';
+                    }
+                });
+            }
+        });
+
+        // تحميل بيانات المستخدم الحالي من Supabase
+        async function loadCurrentUserData() {
+            const userId = localStorage.getItem('userId');
+            const restaurantId = localStorage.getItem('restaurantId');
+            const userEmail = localStorage.getItem('userEmail');
+            const userFullName = localStorage.getItem('userFullName');
+            
+            // Use cached data if available
+            if (userEmail) {
+                const emailEl = document.getElementById('currentEmail');
+                if (emailEl) emailEl.value = userEmail;
+            }
+            
+            if (userFullName) {
+                const userNameEl = document.getElementById('userName');
+                if (userNameEl) userNameEl.textContent = userFullName;
+            }
+            
+            // If no userId, skip API call to avoid 400 error
+            if (!userId || userId === 'null') {
+                console.log('لا يوجد معرف مستخدم، استخدام البيانات المحفوظة محلياً');
+                return;
+            }
+            
+            if (!restaurantId) {
+                console.error('معرف المطعم غير موجود');
+                return;
+            }
+
+            try {
+                const user = await fetchAPI(`users?id=eq.${userId}&restaurant_id=eq.${restaurantId}`);
+                if (user && user.length > 0) {
+                    const emailEl = document.getElementById('currentEmail');
+                    const userNameEl = document.getElementById('userName');
+                    
+                    if (emailEl) emailEl.value = user[0].email || '';
+                    if (userNameEl) userNameEl.textContent = user[0].full_name || 'مستخدم';
+                    
+                    localStorage.setItem('userEmail', user[0].email || '');
+                    localStorage.setItem('userFullName', user[0].full_name || '');
+                }
+            } catch(e) {
+                console.error('خطأ في تحميل بيانات المستخدم:', e);
+            }
+        }
+
+        // تحديث البريد الإلكتروني
+        async function updateEmail() {
+            const newEmail = document.getElementById('newEmail').value.trim();
+            const password = document.getElementById('emailConfirmPassword').value.trim();
+            const userId = localStorage.getItem('userId');
+            const restaurantId = localStorage.getItem('restaurantId');
+
+            // التحقق من الحقول
+            if (!newEmail) {
+                alert('⚠️ الرجاء إدخال البريد الإلكتروني الجديد');
+                return;
+            }
+            if (!password) {
+                alert('⚠️ الرجاء إدخال كلمة المرور لتأكيد التغيير');
+                return;
+            }
+            if (!isValidEmail(newEmail)) {
+                alert('⚠️ البريد الإلكتروني غير صحيح');
+                return;
+            }
+            if (!userId || userId === 'null' || !restaurantId) {
+                alert('❌ لم يتم العثور على بيانات المستخدم. يرجى تسجيل الدخول مرة أخرى.');
+                return;
+            }
+
+            try {
+                // الحصول على بيانات المستخدم الحالية
+                const users = await fetchAPI(`users?id=eq.${userId}&restaurant_id=eq.${restaurantId}`);
+                if (!users || users.length === 0) {
+                    alert('❌ لم يتم العثور على المستخدم');
+                    return;
+                }
+
+                const currentUser = users[0];
+
+                // التحقق من كلمة المرور
+                const passwordMatch = await verifyPassword(password, currentUser.password_hash);
+                if (!passwordMatch) {
+                    alert('❌ كلمة المرور غير صحيحة');
+                    return;
+                }
+
+                // التحقق من أن البريد الجديد لم يكن موجود من قبل (فقط للمستخدمين الآخرين)
+                const existingEmail = await fetchAPI(`users?email=eq.${newEmail}&restaurant_id=eq.${restaurantId}`);
+                if (existingEmail && existingEmail.length > 0 && existingEmail[0].id !== userId) {
+                    alert('❌ هذا البريد الإلكتروني مستخدم بالفعل');
+                    return;
+                }
+
+                // تحديث البريد الإلكتروني في Supabase
+                const updateResult = await fetchAPI(`users?id=eq.${userId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        email: newEmail,
+                        updated_at: new Date().toISOString()
+                    })
+                });
+
+                if (updateResult) {
+                    // تحديث localStorage
+                    localStorage.setItem('userEmail', newEmail);
+
+                    // تنظيف الحقول
+                    document.getElementById('newEmail').value = '';
+                    document.getElementById('emailConfirmPassword').value = '';
+                    document.getElementById('currentEmail').value = newEmail;
+
+                    alert('✅ تم تحديث البريد الإلكتروني بنجاح');
+                } else {
+                    alert('❌ فشل تحديث البريد الإلكتروني');
+                }
+            } catch(e) {
+                console.error('خطأ:', e);
+                alert('❌ حدث خطأ في تحديث البريد الإلكتروني');
+            }
+        }
+
+        // تحديث كلمة المرور
+        async function updatePassword() {
+            const currentPassword = document.getElementById('currentPassword').value.trim();
+            const newPassword = document.getElementById('newPassword').value.trim();
+            const confirmPassword = document.getElementById('confirmPassword').value.trim();
+            const userId = localStorage.getItem('userId');
+            const restaurantId = localStorage.getItem('restaurantId');
+
+            // التحقق من الحقول
+            if (!currentPassword) {
+                alert('⚠️ الرجاء إدخال كلمة المرور الحالية');
+                return;
+            }
+            if (!newPassword) {
+                alert('⚠️ الرجاء إدخال كلمة المرور الجديدة');
+                return;
+            }
+            if (!confirmPassword) {
+                alert('⚠️ الرجاء تأكيد كلمة المرور الجديدة');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                alert('⚠️ كلمات المرور الجديدة غير متطابقة');
+                return;
+            }
+            if (newPassword.length < 8) {
+                alert('⚠️ كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل');
+                return;
+            }
+            if (newPassword === currentPassword) {
+                alert('⚠️ كلمة المرور الجديدة يجب أن تكون مختلفة عن الحالية');
+                return;
+            }
+            if (!userId || userId === 'null' || !restaurantId) {
+                alert('❌ لم يتم العثور على بيانات المستخدم. يرجى تسجيل الدخول مرة أخرى.');
+                return;
+            }
+
+            try {
+                // الحصول على بيانات المستخدم الحالية
+                const users = await fetchAPI(`users?id=eq.${userId}&restaurant_id=eq.${restaurantId}`);
+                if (!users || users.length === 0) {
+                    alert('❌ لم يتم العثور على المستخدم');
+                    return;
+                }
+
+                const currentUser = users[0];
+
+                // التحقق من كلمة المرور الحالية
+                const passwordMatch = await verifyPassword(currentPassword, currentUser.password_hash);
+                if (!passwordMatch) {
+                    alert('❌ كلمة المرور الحالية غير صحيحة');
+                    return;
+                }
+
+                // تجزئة كلمة المرور الجديدة
+                const newPasswordHash = await hashPassword(newPassword);
+
+                // تحديث كلمة المرور في Supabase
+                const updateResult = await fetchAPI(`users?id=eq.${userId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({
+                        password_hash: newPasswordHash,
+                        updated_at: new Date().toISOString()
+                    })
+                });
+
+                if (updateResult) {
+                    // تنظيف الحقول
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+
+                    alert('✅ تم تحديث كلمة المرور بنجاح. سيتم تسجيل خروجك الآن.');
+                    // تسجيل الخروج بعد التحديث
+                    setTimeout(() => {
+                        localStorage.removeItem('userId');
+                        localStorage.removeItem('userEmail');
+                        localStorage.removeItem('restaurantId');
+                        localStorage.removeItem('isLoggedIn');
+                        localStorage.removeItem('userFullName');
+                        window.location.href = 'index.html';
+                    }, 1000);
+                } else {
+                    alert('❌ فشل تحديث كلمة المرور');
+                }
+            } catch(e) {
+                console.error('خطأ:', e);
+                alert('❌ حدث خطأ في تحديث كلمة المرور');
+            }
+        }
+
+        // دالة التحقق من صحة البريد الإلكتروني
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // دالة تجزئة كلمة المرور (استخدام SHA-256)
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        }
+
+        // دالة التحقق من كلمة المرور - تدعم طرق تجزئة متعددة
+        async function verifyPassword(password, hash) {
+            // Method 1: SHA-256 (new method)
+            const sha256Hash = await hashPassword(password);
+            if (sha256Hash === hash) {
+                return true;
+            }
+
+            // Method 2: Base64 (legacy method)
+            const base64Hash = btoa(password);
+            if (base64Hash === hash) {
+                return true;
+            }
+
+            // Method 3: Plain text (for testing only)
+            if (password === hash) {
+                return true;
+            }
+
+            return false;
+        }
+
+        // نسخ البريد الإلكتروني الحالي
+        function copyEmail() {
+            const emailInput = document.getElementById('currentEmail');
+            const email = emailInput.value.trim();
+            
+            if (!email) {
+                alert('❌ لا يوجد بريد إلكتروني لنسخه');
+                return;
+            }
+
+            // نسخ البريد إلى الحافظة
+            navigator.clipboard.writeText(email).then(() => {
+                alert('✅ تم نسخ البريد الإلكتروني بنجاح');
+            }).catch(() => {
+                // طريقة بديلة إذا لم تنجح الطريقة الأولى
+                const textarea = document.createElement('textarea');
+                textarea.value = email;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('✅ تم نسخ البريد الإلكتروني بنجاح');
+            });
+        }
+
+        // فتح البريد الإلكتروني في تطبيق البريد الافتراضي
+        function openEmail() {
+            const email = document.getElementById('currentEmail').value.trim();
+            
+            if (!email) {
+                alert('❌ لا يوجد بريد إلكتروني لفتحه');
+                return;
+            }
+
+            // فتح تطبيق البريد الافتراضي
+            window.location.href = `mailto:${email}`;
+        }
+
+        // فتح رابط القائمة
+        function openMenuLink() {
+            const restaurantId = localStorage.getItem('restaurantId');
+            if (!restaurantId) {
+                alert('❌ لم يتم تحديد المطعم');
+                return;
+            }
+            const menuUrl = `${window.location.origin}/menu.html?restaurant_id=${restaurantId}`;
+            window.open(menuUrl, '_blank');
+        }
+
+        // نسخ رابط القائمة
+        function copyMenuLink() {
+            const restaurantId = localStorage.getItem('restaurantId');
+            if (!restaurantId) {
+                alert('❌ لم يتم تحديد المطعم');
+                return;
+            }
+            const menuUrl = `${window.location.origin}/menu.html?restaurant_id=${restaurantId}`;
+            
+            // نسخ الرابط إلى الحافظة
+            navigator.clipboard.writeText(menuUrl).then(() => {
+                alert('✅ تم نسخ رابط القائمة بنجاح!\n\n' + menuUrl);
+            }).catch(() => {
+                // طريقة بديلة إذا لم تنجح الطريقة الأولى
+                const textarea = document.createElement('textarea');
+                textarea.value = menuUrl;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('✅ تم نسخ رابط القائمة بنجاح!\n\n' + menuUrl);
+            });
+        }
+
+        // نسخ رابط صفحة استدعاءات الكابتن
+        function copyCaptainLink() {
+            const restaurantId = localStorage.getItem('restaurantId');
+            if (!restaurantId) {
+                alert('❌ لم يتم تحديد المطعم');
+                return;
+            }
+            const captainUrl = `${window.location.origin}/captain-requests.html?restaurant=${restaurantId}`;
+            
+            // نسخ الرابط إلى الحافظة
+            navigator.clipboard.writeText(captainUrl).then(() => {
+                alert('✅ تم نسخ رابط الكابتن بنجاح!\n\n' + captainUrl);
+            }).catch(() => {
+                // طريقة بديلة إذا لم تنجح الطريقة الأولى
+                const textarea = document.createElement('textarea');
+                textarea.value = captainUrl;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('✅ تم نسخ رابط الكابتن بنجاح!\n\n' + captainUrl);
+            });
+        }
+
+        // دالة fetchAPI للتعامل مع Supabase (مع تحسّن الأداء: timeout, cache, default selects)
+        const _requestCache = new Map();
+        const _CACHE_TTL = 3 * 60 * 1000; // 3 minutes cache for GET requests
+
+        async function fetchAPI(endpoint, options = {}) {
+            const SUPABASE_URL = localStorage.getItem('supabaseUrl') || 'https://putgtsdgeyqyptamwpnx.supabase.co';
+            const SUPABASE_KEY = localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1dGd0c2RnZXlxeXB0YW13cG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjczODMxMzAsImV4cCI6MjA4Mjk1OTEzMH0.bo30DP6UxtpHSvKTCwtaUmkJR8aT-BNEhyrW35IKsVE';
+            const method = (options.method || 'GET').toUpperCase();
+
+            // Simple request cache for GET to avoid repeated heavy calls
+            const cacheKey = `${endpoint}|${JSON.stringify(options)}`;
+            if (method === 'GET') {
+                const cached = _requestCache.get(cacheKey);
+                if (cached && (Date.now() - cached.ts) < _CACHE_TTL) {
+                    return cached.data;
+                }
+            }
+
+            // Default column selections to reduce payload for heavy resources
+            let resourcePath = endpoint;
+            if (method === 'GET' && !/select=/i.test(endpoint)) {
+                const resource = endpoint.split('?')[0].split('/')[0];
+                const defaultSelects = {
+                    products: 'id,name_ar,name_en,price,image_url,is_available,is_featured,category_id,description_ar,display_order',
+                    categories: 'id,name_ar,name_en,is_active,sections,display_order,image_url',
+                    users: 'id,email,full_name,role',
+                    restaurant_settings: 'id,primary_color,logo_url,restaurant_id',
+                    reviews: 'id,rating,comment,is_approved,created_at,product_id'
+                };
+                const select = defaultSelects[resource] || '*';
+                const separator = endpoint.includes('?') ? '&' : '?';
+                resourcePath = `${endpoint}${separator}select=${select}`;
+            }
+
+            const url = `${SUPABASE_URL}/rest/v1/${resourcePath}`;
+
+            // Timeout via AbortController
+            const controller = new AbortController();
+            const timeoutMs = options.timeout || 12000; // 12s default timeout
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+            try {
+                const response = await fetch(url, {
+                    method: method,
+                    signal: controller.signal,
+                    ...options,
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=representation',
+                        ...options.headers
+                    }
+                });
+
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('API Error Response:', errorText);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText} - ${errorText}`);
+                }
+
+                const contentType = response.headers.get('content-type') || '';
+                if (!contentType.includes('application/json')) {
+                    // return raw text for non-json (e.g., images or other endpoints)
+                    const text = await response.text();
+                    return text;
+                }
+
+                const data = await response.json();
+                const normalized = Array.isArray(data) ? data : [data];
+
+                // Cache GET responses
+                if (method === 'GET') {
+                    _requestCache.set(cacheKey, { ts: Date.now(), data: normalized });
+                }
+
+                return normalized;
+            } catch (error) {
+                clearTimeout(timeoutId);
+                console.error('Fetch API Error:', error);
+                return null;
+            }
+        }
+
+        // Function to open captain requests page
+        function openCaptainRequests() {
+            const restaurantId = localStorage.getItem('restaurantId');
+            if (restaurantId) {
+                // Open captain requests page with restaurant ID parameter
+                const url = `captain-requests.html?restaurant=${restaurantId}`;
+                window.open(url, '_blank');
+            } else {
+                // If no restaurant ID, open without parameter (shows all restaurants)
+                window.open('captain-requests.html', '_blank');
+            }
+        }
+
+        // New UI Functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const isHidden = sidebar.classList.contains('sidebar-hidden');
+            
+            if (isHidden) {
+                sidebar.classList.remove('sidebar-hidden', 'hidden');
+                sidebar.classList.add('flex');
+            } else {
+                sidebar.classList.add('sidebar-hidden');
+                setTimeout(() => {
+                    sidebar.classList.add('hidden');
+                    sidebar.classList.remove('flex');
+                }, 300);
+            }
+        }
+
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('userDropdown');
+            const userButton = event.target.closest('[onclick*="toggleUserDropdown"]');
+            
+            if (!userButton && !dropdown.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // Update showTab function for new design
+        function showTab(tab) {
+            // Hide all tabs
+            const tabs = ['dashboard', 'categories', 'products', 'settings', 'reviews'];
+            tabs.forEach(t => {
+                const tabEl = document.getElementById(`${t}Tab`);
+                if (tabEl) tabEl.classList.add('hidden');
+                
+                const btnEl = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                if (btnEl) {
+                    btnEl.classList.remove('tab-active');
+                }
+            });
+            
+            // Show active tab
+            const tabEl = document.getElementById(`${tab}Tab`);
+            if (tabEl) tabEl.classList.remove('hidden');
+            
+            const activeBtn = document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+            }
+
+            // Update dashboard stats when dashboard is shown
+            if (tab === 'dashboard') {
+                updateDashboardStats();
+            }
+        }
+
+        // Update dashboard statistics
+        async function updateDashboardStats() {
+            try {
+                const categoriesCountEl = document.getElementById('totalCategories');
+                const productsCountEl = document.getElementById('totalProducts');
+                
+                // Update from existing counts if available
+                const categoriesCount = document.getElementById('categoriesCount')?.textContent || '0';
+                const productsCount = document.getElementById('productsCount')?.textContent || '0';
+                
+                if (categoriesCountEl) categoriesCountEl.textContent = categoriesCount;
+                if (productsCountEl) productsCountEl.textContent = productsCount;
+            } catch (error) {
+                console.error('Error updating dashboard stats:', error);
+            }
+        }
+
+        // Performance optimized initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for restaurant_id in URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const restaurantIdFromURL = urlParams.get('restaurant_id');
+            
+            if (restaurantIdFromURL) {
+                localStorage.setItem('restaurantId', restaurantIdFromURL);
+            }
+            
+            // Use requestAnimationFrame for smooth UI updates
+            requestAnimationFrame(() => {
+                showTab('dashboard');
+                // Preload critical data
+                preloadCriticalData();
+            });
+            
+            // Debounced search function
+            const searchInput = document.querySelector('input[placeholder="بحث في القائمة..."]');
+            if (searchInput) {
+                searchInput.addEventListener('input', debounce(handleSearch, 300));
+            }
+        });
+
+        // Preload critical data function
+        async function preloadCriticalData() {
+            try {
+                // Batch load categories and products count for dashboard
+                const [categoriesData, productsData] = await Promise.allSettled([
+                    fetchAPI('categories?select=id'),
+                    fetchAPI('products?select=id')
+                ]);
+                
+                if (categoriesData.status === 'fulfilled') {
+                    document.getElementById('totalCategories').textContent = categoriesData.value?.length || 0;
+                }
+                
+                if (productsData.status === 'fulfilled') {
+                    document.getElementById('totalProducts').textContent = productsData.value?.length || 0;
+                }
+            } catch (error) {
+                console.error('Error preloading data:', error);
+            }
+        }
+
+        // Debounce function for search
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Search handler
+        function handleSearch(event) {
+            const query = event.target.value.toLowerCase();
+            // Implement search logic here
+            console.log('Searching for:', query);
+        }
+
+        // Optimized loading overlay management
+        function showLoading(show = true) {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                if (show) {
+                    overlay.classList.remove('hidden');
+                    // Disable scrolling
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    overlay.classList.add('hidden');
+                    // Re-enable scrolling
+                    document.body.style.overflow = '';
+                }
+            }
+        }
+
+        // Intersection Observer for lazy loading
+        const observerOptions = {
+            root: null,
+            rootMargin: '50px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const element = entry.target;
+                    if (element.dataset.src) {
+                        element.src = element.dataset.src;
+                        element.removeAttribute('data-src');
+                        observer.unobserve(element);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe all lazy load elements
+        document.querySelectorAll('[data-src]').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Cloudinary Configuration
+        const CLOUDINARY_CONFIG = {
+            cloudName: 'dbf91mm9x',
+            apiKey: '978971313447168',
+            uploadPreset: 'preset' // Using your existing preset
+        };
+
+        // Initialize Cloudinary Upload Widget
+        function initializeCloudinaryWidget(options = {}) {
+            return cloudinary.createUploadWidget({
+                cloudName: CLOUDINARY_CONFIG.cloudName,
+                uploadPreset: CLOUDINARY_CONFIG.uploadPreset,
+                multiple: false,
+                maxFileSize: 10000000, // 10MB
+                resourceType: "image",
+                clientAllowedFormats: ["png", "gif", "jpeg", "jpg", "webp"],
+                maxImageWidth: 2000,
+                maxImageHeight: 2000,
+                cropping: false, // Disable cropping to avoid conflicts
+                folder: options.folder || "voro-qr",
+                sources: ['local', 'url'],
+                showAdvancedOptions: false,
+                showInsecurePreview: true,
+                theme: 'purple',
+                styles: {
+                    palette: {
+                        window: "#FFFFFF",
+                        sourceBg: "#F4F4F5",
+                        windowBorder: "#90A0B3",
+                        tabIcon: "#F97316",
+                        inactiveTabIcon: "#0E2F5A",
+                        menuIcons: "#5A616A",
+                        link: "#F97316",
+                        action: "#FF620C",
+                        inProgress: "#0078FF",
+                        complete: "#20B832",
+                        error: "#E74C3C"
+                    }
+                },
+                ...options
+            }, (error, result) => {
+                if (!error && result && result.event === "success") {
+                    console.log('Upload successful:', result.info);
+                    if (options.onSuccess) {
+                        options.onSuccess(result.info);
+                    }
+                } else if (error) {
+                    console.error('Cloudinary upload error:', error);
+                    let errorMsg = 'حدث خطأ أثناء رفع الصورة';
+                    
+                    if (error.statusText) {
+                        if (error.statusText.includes('preset')) {
+                            errorMsg = 'خطأ في إعدادات Cloudinary. يرجى التحقق من Upload Preset';
+                        } else if (error.statusText.includes('size')) {
+                            errorMsg = 'حجم الصورة كبير جداً. الحد الأقصى 10MB';
+                        } else if (error.statusText.includes('format')) {
+                            errorMsg = 'صيغة الصورة غير مدعومة. استخدم PNG, JPG, WebP';
+                        }
+                    }
+                    
+                    alert(`❌ ${errorMsg}`);
+                }
+            });
+        }
+
+        // Upload Logo to Cloudinary
+        function uploadLogoToCloudinary() {
+            const widget = initializeCloudinaryWidget({
+                folder: "voro-qr/logos",
+                onSuccess: (info) => {
+                    const imageUrl = info.secure_url;
+                    
+                    // Update logo preview
+                    const logoPreview = document.getElementById('logoPreview');
+                    logoPreview.innerHTML = `<img src="${imageUrl}" alt="Logo Preview" class="w-full h-full object-cover rounded-lg">`;
+                    
+                    // Update logo URL input
+                    const logoInput = document.getElementById('restLogo');
+                    if (logoInput) {
+                        logoInput.value = imageUrl;
+                    }
+                    
+                    console.log('Logo uploaded successfully:', imageUrl);
+                }
+            });
+            
+            widget.open();
+        }
+
+        // Upload Product Image to Cloudinary
+        function uploadProductImageToCloudinary(mode = 'add') {
+            const isEditMode = mode === 'edit';
+            const folder = "voro-qr/products";
+            
+            const widget = initializeCloudinaryWidget({
+                folder: folder,
+                onSuccess: (info) => {
+                    const imageUrl = info.secure_url;
+                    
+                    if (isEditMode) {
+                        // Edit mode - update edit modal
+                        const editImageUrl = document.getElementById('editProdImageUrl');
+                        const editPreview = document.getElementById('editProdImagePreview');
+                        
+                        if (editImageUrl) editImageUrl.value = imageUrl;
+                        if (editPreview) {
+                            editPreview.src = imageUrl;
+                            editPreview.classList.remove('hidden');
+                        }
+                    } else {
+                        // Add mode - update add product form
+                        const addImageUrl = document.getElementById('prodImageUrl');
+                        const addPreview = document.getElementById('prodImagePreview');
+                        
+                        if (addImageUrl) addImageUrl.value = imageUrl;
+                        if (addPreview) {
+                            addPreview.src = imageUrl;
+                            addPreview.classList.remove('hidden');
+                        }
+                    }
+                    
+                    console.log(`Product image uploaded successfully (${mode} mode):`, imageUrl);
+                }
+            });
+            
+            widget.open();
+        }
+
+        // Update Add Product function to include Cloudinary URL
+        // --- Extras (Add-ons) helpers ---
+        function addExtraRow(mode = 'add', data = null) {
+            const isEdit = mode === 'edit';
+            const containerId = isEdit ? 'editProdExtrasContainer' : 'prodExtrasContainer';
+            const hiddenId = isEdit ? 'editProdExtras' : 'prodExtras';
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const idx = Date.now();
+            const row = document.createElement('div');
+            row.className = 'flex gap-2 items-center';
+            row.innerHTML = `
+                <input type="text" placeholder="اسم الإضافة" class="px-3 py-2 border rounded-lg flex-1" data-extra-name>
+                <input type="number" step="0.01" placeholder="السعر" class="px-3 py-2 border rounded-lg w-28" data-extra-price>
+                <button type="button" class="px-3 py-2 bg-red-500 text-white rounded" data-remove>حذف</button>
+            `;
+
+            // populate if data provided
+            if (data) {
+                row.querySelector('[data-extra-name]').value = data.name || '';
+                row.querySelector('[data-extra-price]').value = data.price != null ? data.price : '';
+            }
+
+            row.querySelector('[data-remove]').addEventListener('click', () => {
+                row.remove();
+                // update hidden
+                serializeExtras(mode);
+            });
+
+            // update hidden on input change
+            row.querySelector('[data-extra-name]').addEventListener('input', () => serializeExtras(mode));
+            row.querySelector('[data-extra-price]').addEventListener('input', () => serializeExtras(mode));
+
+            container.appendChild(row);
+            serializeExtras(mode);
+        }
+
+        function serializeExtras(mode = 'add') {
+            const isEdit = mode === 'edit';
+            const containerId = isEdit ? 'editProdExtrasContainer' : 'prodExtrasContainer';
+            const hiddenId = isEdit ? 'editProdExtras' : 'prodExtras';
+            const container = document.getElementById(containerId);
+            const hidden = document.getElementById(hiddenId);
+            if (!container || !hidden) return;
+
+            const extras = [];
+            container.querySelectorAll('div').forEach(row => {
+                const nameEl = row.querySelector('[data-extra-name]');
+                const priceEl = row.querySelector('[data-extra-price]');
+                const name = nameEl?.value.trim();
+                const price = parseFloat(priceEl?.value);
+                if (name) {
+                    extras.push({ name: name, price: isNaN(price) ? 0 : price });
+                }
+            });
+
+            hidden.value = JSON.stringify(extras);
+            return extras;
+        }
+
+        function loadExtrasToEdit(extras) {
+            try {
+                const container = document.getElementById('editProdExtrasContainer');
+                const hidden = document.getElementById('editProdExtras');
+                container.innerHTML = '';
+                if (!extras || !Array.isArray(extras) || extras.length === 0) {
+                    hidden.value = '[]';
+                    return;
+                }
+                extras.forEach(ex => addExtraRow('edit', ex));
+            } catch (e) {
+                console.error('Failed to load extras into edit modal', e);
+            }
+        }
+
+        // Watch edit modal visibility and load extras from hidden field when opened
+        (function watchEditModalExtras() {
+            const modal = document.getElementById('editProductModal');
+            if (!modal) return;
+            const observer = new MutationObserver(() => {
+                const hidden = document.getElementById('editProdExtras');
+                if (!hidden) return;
+                try {
+                    const parsed = JSON.parse(hidden.value || '[]');
+                    // refresh container
+                    const container = document.getElementById('editProdExtrasContainer');
+                    if (container && modal.style.display !== 'none' && !modal.classList.contains('hidden')) {
+                        container.innerHTML = '';
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            parsed.forEach(ex => addExtraRow('edit', ex));
+                        }
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            });
+            observer.observe(modal, { attributes: true, attributeFilter: ['class', 'style'] });
+        })();
+
+        const originalAddProduct = window.addProduct;
+        window.addProduct = async function() {
+            const imageUrl = document.getElementById('prodImageUrl')?.value || '';
+            
+            // Get all other product data
+            const categoryId = document.getElementById('prodCategory').value;
+            const sectionId = document.getElementById('prodSection').value;
+            const nameAr = document.getElementById('prodNameAr').value.trim();
+            const nameEn = document.getElementById('prodNameEn').value.trim();
+            const descAr = document.getElementById('prodDescAr').value.trim();
+            const price = parseFloat(document.getElementById('prodPrice').value);
+            const featured = document.getElementById('prodFeatured').checked;
+            
+            if (!nameAr || !categoryId || isNaN(price)) {
+                alert('⚠️ يرجى ملء الحقول المطلوبة (الاسم والفئة والسعر)');
+                return;
+            }
+            
+            if (price <= 0) {
+                alert('⚠️ يجب أن يكون السعر أكبر من صفر');
+                return;
+            }
+            
+            const userId = localStorage.getItem('userId');
+            const restaurantId = localStorage.getItem('restaurantId');
+            
+            if (!userId || !restaurantId || userId === 'null' || restaurantId === 'null') {
+                alert('❌ خطأ في بيانات المستخدم. يرجى تسجيل الدخول مرة أخرى.');
+                return;
+            }
+            
+            if (!categoryId || categoryId === '') {
+                alert('⚠️ يرجى اختيار فئة للمنتج');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                // Clean and validate data
+                const cleanedData = {
+                    name_ar: nameAr.trim(),
+                    name_en: nameEn.trim() || null,
+                    description_ar: descAr.trim() || null,
+                    price: Number(price),
+                    category_id: categoryId, // UUID string, not number
+                    image_url: imageUrl.trim() || null,
+                    restaurant_id: restaurantId, // UUID string, not number
+                    is_available: true,
+                    is_featured: Boolean(featured),
+                    display_order: 0
+                };
+
+                // Include extras if any
+                try {
+                    const extrasJson = document.getElementById('prodExtras')?.value || '[]';
+                    const extras = JSON.parse(extrasJson);
+                    if (Array.isArray(extras) && extras.length > 0) {
+                        cleanedData.add_ons = extras;
+                    }
+                } catch (e) {
+                    console.warn('Invalid extras JSON for new product', e);
+                }
+                
+                // Only add section if it exists and is valid
+                if (sectionId && sectionId.trim() && sectionId !== '') {
+                    cleanedData.section = sectionId.trim();
+                }
+                
+                console.log('Sending product data:', cleanedData);
+                
+                let result = await fetchAPI('products', {
+                    method: 'POST',
+                    body: JSON.stringify(cleanedData)
+                });
+
+                // If server returned null (e.g., unknown column error), retry without add_ons
+                if (!result && cleanedData.add_ons) {
+                    console.warn('Retrying product POST without add_ons');
+                    delete cleanedData.add_ons;
+                    result = await fetchAPI('products', {
+                        method: 'POST',
+                        body: JSON.stringify(cleanedData)
+                    });
+                }
+
+                if (result) {
+                    // Clear form
+                    document.getElementById('prodNameAr').value = '';
+                    document.getElementById('prodNameEn').value = '';
+                    document.getElementById('prodDescAr').value = '';
+                    document.getElementById('prodPrice').value = '';
+                    document.getElementById('prodCategory').selectedIndex = 0;
+                    document.getElementById('prodSection').selectedIndex = 0;
+                    document.getElementById('prodFeatured').checked = false;
+                    document.getElementById('prodImageUrl').value = '';
+                    
+                    // Hide image preview
+                    const preview = document.getElementById('prodImagePreview');
+                    if (preview) {
+                        preview.classList.add('hidden');
+                        preview.src = '';
+                    }
+                    
+                    updateDashboardStats();
+                    alert('✅ تم إضافة المنتج بنجاح!');
+                    
+                    // Refresh products tab if it's currently active
+                    const currentTab = document.querySelector('.tab-active');
+                    if (currentTab && currentTab.id === 'tabProducts') {
+                        showTab('products');
+                    }
+                }
+            } catch (error) {
+                console.error('Error adding product:', error);
+                alert('❌ حدث خطأ أثناء إضافة المنتج');
+            } finally {
+                showLoading(false);
+            }
+        };
+
+        // Update Edit Product function to include Cloudinary URL
+        const originalUpdateProduct = window.updateProduct;
+        window.updateProduct = async function() {
+            const productId = document.getElementById('editProdId').value;
+            const imageUrl = document.getElementById('editProdImageUrl')?.value || '';
+            
+            if (!productId) {
+                alert('❌ خطأ في بيانات المنتج');
+                return;
+            }
+            
+            const categoryId = document.getElementById('editProdCategory').value;
+            const sectionId = document.getElementById('editProdSection').value;
+            const nameAr = document.getElementById('editProdNameAr').value.trim();
+            const nameEn = document.getElementById('editProdNameEn').value.trim();
+            const descAr = document.getElementById('editProdDescAr').value.trim();
+            const price = parseFloat(document.getElementById('editProdPrice').value);
+            const featured = document.getElementById('editProdFeatured').checked;
+            
+            if (!nameAr || !categoryId || isNaN(price)) {
+                alert('⚠️ يرجى ملء الحقول المطلوبة (الاسم والفئة والسعر)');
+                return;
+            }
+            
+            if (price <= 0) {
+                alert('⚠️ يجب أن يكون السعر أكبر من صفر');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                // Clean and validate data
+                const updateData = {
+                    name_ar: nameAr.trim(),
+                    name_en: nameEn.trim() || null,
+                    description_ar: descAr.trim() || null,
+                    price: Number(price),
+                    category_id: categoryId, // UUID string, not number
+                    is_featured: Boolean(featured)
+                };
+                
+                // Only add section if it exists and is valid
+                if (sectionId && sectionId.trim() && sectionId !== '') {
+                    updateData.section = sectionId.trim();
+                }
+                
+                // Only update image_url if a new image was uploaded
+                if (imageUrl && imageUrl.trim()) {
+                    updateData.image_url = imageUrl.trim();
+                }
+
+                // Include extras if provided in edit form
+                try {
+                    const extrasJson = document.getElementById('editProdExtras')?.value || '[]';
+                    const extras = JSON.parse(extrasJson);
+                    if (Array.isArray(extras)) {
+                        updateData.add_ons = extras;
+                    }
+                } catch (e) {
+                    console.warn('Invalid extras JSON for edit product', e);
+                }
+                
+                console.log('Updating product data:', updateData);
+                
+                let result = await fetchAPI(`products?id=eq.${productId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify(updateData)
+                });
+
+                // If failed (e.g., add_ons column missing), retry without add_ons
+                if (!result && updateData.add_ons) {
+                    console.warn('Retrying product PATCH without add_ons');
+                    delete updateData.add_ons;
+                    result = await fetchAPI(`products?id=eq.${productId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify(updateData)
+                    });
+                }
+
+                if (result) {
+                    closeEditProductModal();
+                    updateDashboardStats();
+                    alert('✅ تم تحديث المنتج بنجاح!');
+                    
+                    // Refresh products tab if it's currently active
+                    const currentTab = document.querySelector('.tab-active');
+                    if (currentTab && currentTab.id === 'tabProducts') {
+                        showTab('products');
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating product:', error);
+                alert('❌ حدث خطأ أثناء تحديث المنتج');
+            } finally {
+                showLoading(false);
+            }
+        };
+    </script>
+</body>
+</html>
+

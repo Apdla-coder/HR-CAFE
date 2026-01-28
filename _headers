@@ -1,0 +1,13 @@
+# Simple headers for Cloudflare Pages
+
+/*
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Cache-Control: public, max-age=0
+
+/manifest.json
+  Content-Type: application/manifest+json
+
+/sw.js
+  Content-Type: application/javascript
+  Cache-Control: no-cache

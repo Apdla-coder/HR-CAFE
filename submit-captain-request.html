@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إرسال طلب كابتن مباشر</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            direction: rtl;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+        .message.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            display: block;
+        }
+        .message.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            display: block;
+        }
+        .message.loading {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            display: block;
+        }
+        .info {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #004085;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .button-group button {
+            flex: 1;
+        }
+        .secondary {
+            background: #6c757d;
+        }
+        .secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔔 إرسال طلب كابتن</h1>
+        
+        <div class="info">
+            <strong>معلومات:</strong> استخدم هذه الصفحة لإرسال طلب اختبار مباشرة. سيتم حفظ الطلب في قاعدة البيانات ويمكنك رؤيته في `captain-dashboard.html`
+        </div>
+
+        <form onsubmit="submitRequest(event)">
+            <div class="form-group">
+                <label for="restaurantId">معرّف المطعم * (UUID)</label>
+                <input type="text" id="restaurantId" placeholder="مثال: 550e8400-e29b-41d4-a716-446655440000" required>
+                <small style="color: #999;">احصل على المعرّف من لوحة تحكم Supabase أو من إدارة المطعم</small>
+            </div>
+
+            <div class="form-group">
+                <label for="tableNumber">رقم الطاولة *</label>
+                <input type="text" id="tableNumber" placeholder="مثال: 1, 2, A1, الطاولة الزاوية" value="1" required>
+            </div>
+
+            <div class="form-group">
+                <label for="requestType">نوع الطلب *</label>
+                <select id="requestType" required>
+                    <option value="service">خدمة عامة</option>
+                    <option value="bill">طلب الفاتورة</option>
+                    <option value="cleaning">تنظيف الطاولة</option>
+                    <option value="complaint">شكوى أو مشكلة</option>
+                    <option value="other">طلب آخر</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">الوصف / الملاحظات</label>
+                <textarea id="description" placeholder="أضف تفاصيل عن الطلب..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">الأولوية</label>
+                <select id="priority">
+                    <option value="normal">عادية</option>
+                    <option value="low">منخفضة</option>
+                    <option value="high">عالية</option>
+                    <option value="urgent">عاجلة</option>
+                </select>
+            </div>
+
+            <button type="submit">🔔 إرسال الطلب</button>
+
+            <div class="button-group">
+                <button type="button" class="secondary" onclick="loadLastRequests()">📋 عرض آخر الطلبات</button>
+                <button type="button" class="secondary" onclick="clearForm()">🗑️ مسح النموذج</button>
+            </div>
+        </form>
+
+        <div id="message" class="message"></div>
+        <div id="requestsList" style="margin-top: 30px;"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="database.js"></script>
+    <script>
+        let api = null;
+
+        window.addEventListener('load', function() {
+            try {
+                api = new SupabaseAPI(window.SUPABASE_CONFIG.URL, window.SUPABASE_CONFIG.KEY);
+                console.log('✅ API مهيأة بنجاح');
+            } catch (error) {
+                showMessage('❌ خطأ في تهيئة API: ' + error.message, 'error');
+            }
+        });
+
+        function showMessage(text, type = 'info') {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+        }
+
+        async function submitRequest(event) {
+            event.preventDefault();
+
+            const restaurantId = document.getElementById('restaurantId').value.trim();
+            const tableNumber = document.getElementById('tableNumber').value.trim();
+            const requestType = document.getElementById('requestType').value;
+            const description = document.getElementById('description').value.trim();
+            const priority = document.getElementById('priority').value;
+
+            if (!restaurantId || !tableNumber) {
+                showMessage('❌ يرجى ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+
+            showMessage('⏳ جاري إرسال الطلب...', 'loading');
+
+            try {
+                const requestData = {
+                    restaurant_id: restaurantId,
+                    table_number: tableNumber,
+                    request_type: requestType,
+                    description: description || `طلب من الطاولة ${tableNumber}`,
+                    status: 'pending',
+                    priority: priority
+                };
+
+                console.log('📨 إرسال البيانات:', requestData);
+
+                const response = await api.post('captain_requests', requestData);
+
+                console.log('✅ الرد من API:', response);
+
+                if (response) {
+                    const requestId = response.id || response[0]?.id || 'بدون معرّف';
+                    showMessage(`✅ تم إرسال الطلب بنجاح! المعرّف: ${requestId}`, 'success');
+                    
+                    // مسح النموذج
+                    document.getElementById('description').value = '';
+                    
+                    // تحميل آخر الطلبات
+                    setTimeout(loadLastRequests, 1000);
+                } else {
+                    showMessage('⚠️ تم الإرسال لكن لم نستقبل تأكيد', 'error');
+                }
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showMessage('❌ خطأ في الإرسال: ' + error.message, 'error');
+            }
+        }
+
+        async function loadLastRequests() {
+            const restaurantId = document.getElementById('restaurantId').value.trim();
+
+            if (!restaurantId) {
+                showMessage('❌ يرجى إدخال معرّف المطعم أولاً', 'error');
+                return;
+            }
+
+            try {
+                console.log('📋 جلب الطلبات للمطعم:', restaurantId);
+
+                const requests = await api.get(
+                    'captain_requests',
+                    `restaurant_id=eq.${restaurantId}&order=created_at.desc&limit=10`
+                );
+
+                console.log('📋 الطلبات المسترجعة:', requests);
+
+                if (!requests || requests.length === 0) {
+                    document.getElementById('requestsList').innerHTML = '<p style="text-align:center; color:#999;">لا توجد طلبات</p>';
+                    return;
+                }
+
+                let html = '<h3>📋 آخر 10 طلبات:</h3><div style="border-top:2px solid #ddd; padding-top:20px;">';
+
+                requests.forEach((req, idx) => {
+                    const createdAt = new Date(req.created_at).toLocaleString('ar-EG');
+                    const statusText = {
+                        'pending': 'في الانتظار ⏳',
+                        'in_progress': 'قيد التنفيذ 🔄',
+                        'completed': 'مكتمل ✅',
+                        'cancelled': 'ملغى ❌'
+                    }[req.status] || req.status;
+
+                    html += `
+                        <div style="padding:15px; border:1px solid #ddd; border-radius:6px; margin-bottom:10px; background:#f9f9f9;">
+                            <strong>الطاولة:</strong> ${req.table_number}<br>
+                            <strong>النوع:</strong> ${req.request_type}<br>
+                            <strong>الوصف:</strong> ${req.description || '-'}<br>
+                            <strong>الحالة:</strong> ${statusText}<br>
+                            <strong>الوقت:</strong> ${createdAt}<br>
+                            <small style="color:#999;">المعرّف: ${req.id}</small>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                document.getElementById('requestsList').innerHTML = html;
+
+            } catch (error) {
+                console.error('❌ خطأ في جلب الطلبات:', error);
+                showMessage('❌ خطأ في جلب الطلبات: ' + error.message, 'error');
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('restaurantId').value = '';
+            document.getElementById('tableNumber').value = '1';
+            document.getElementById('requestType').value = 'service';
+            document.getElementById('description').value = '';
+            document.getElementById('priority').value = 'normal';
+            document.getElementById('message').className = 'message';
+            document.getElementById('requestsList').innerHTML = '';
+        }
+
+        // تحميل آخر معرّف مستخدم من localStorage
+        window.addEventListener('load', function() {
+            const savedRestaurantId = localStorage.getItem('lastRestaurantId');
+            if (savedRestaurantId) {
+                document.getElementById('restaurantId').value = savedRestaurantId;
+            }
+        });
+
+        // حفظ آخر معرّف مستخدم
+        document.getElementById('restaurantId').addEventListener('change', function() {
+            localStorage.setItem('lastRestaurantId', this.value);
+        });
+    </script>
+</body>
+</html>

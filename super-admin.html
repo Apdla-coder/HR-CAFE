@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - إدارة النظام الكامل</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' fill='%23ffffff'/></svg>">
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="config.js"></script>
+    <script src="database.js"></script>
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #161b26 100%);
+            color: #e0e0e0;
+        }
+        
+        .modal { display: none !important; }
+        .modal.active { display: flex !important; align-items: center; justify-content: center; }
+        
+        /* Dark Mode Inputs */
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], 
+        textarea, select {
+            background-color: #1e2330 !important;
+            color: #e0e0e0 !important;
+            border-color: #2a3142 !important;
+        }
+        
+        input[type="file"] {
+            background-color: #1e2330 !important;
+            color: #e0e0e0 !important;
+        }
+
+        /* Custom Styles */
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-bg {
+            background: linear-gradient(145deg, #1e2330 0%, #252b3d 100%);
+            border: 1px solid #2a3142;
+        }
+        
+        /* Enhanced Modal Styling */
+        .modal .bg-gray-800 {
+            background: linear-gradient(145deg, #1a202c 0%, #2d3748 100%);
+            border: 1px solid #4a5568;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        
+        /* Enhanced Form Styling */
+        .form-group {
+            position: relative;
+        }
+        
+        .form-group label {
+            color: #e2e8f0;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .form-group input, 
+        .form-group select, 
+        .form-group textarea {
+            background: linear-gradient(145deg, #2d3748 0%, #4a5568 100%);
+            border: 1px solid #4a5568;
+            color: #f7fafc;
+            transition: all 0.2s ease;
+        }
+        
+        .form-group input:focus, 
+        .form-group select:focus, 
+        .form-group textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #2d3748;
+            outline: none;
+        }
+        
+        /* Password Field Enhancements */
+        .password-field {
+            position: relative;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #a0aec0;
+            cursor: pointer;
+            font-size: 16px;
+            transition: color 0.2s ease;
+        }
+        
+        .password-toggle:hover {
+            color: #e2e8f0;
+        }
+        
+        /* Button Improvements */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            border: none;
+            color: white;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(145deg, #4a5568 0%, #2d3748 100%);
+            border: 1px solid #4a5568;
+            color: #e2e8f0;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(145deg, #2d3748 0%, #4a5568 100%);
+            border-color: #667eea;
+        }
+        
+        .success-bg { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .warning-bg { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .danger-bg { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+
+        .action-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .action-btn:hover::before {
+            left: 100%;
+        }
+        
+        /* Enhanced Tab Navigation */
+        .tab-btn {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn:hover:not(.active) {
+            color: #cbd5e0 !important;
+            transform: translateY(-1px);
+        }
+        
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-active { background: #10b981; color: white; }
+        .status-inactive { background: #6b7280; color: white; }
+        .status-suspended { background: #ef4444; color: white; }
+        .status-trial { background: #f59e0b; color: white; }
+        
+        .permission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .permission-card {
+            border: 1px solid #2a3142;
+            border-radius: 12px;
+            padding: 1.5rem;
+            background: linear-gradient(145deg, #1e2330 0%, #252b3d 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .permission-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+        
+        /* Enhanced Table Styling */
+        .enhanced-table {
+            background: linear-gradient(145deg, #1a202c 0%, #2d3748 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .enhanced-table thead {
+            background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+        }
+        
+        .enhanced-table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        
+        .enhanced-table tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+        }
+        
+        .enhanced-table th {
+            padding: 1rem 1.5rem;
+            color: #e2e8f0;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .enhanced-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(74, 85, 104, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                        <span class="text-purple-600 font-bold">SA</span>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-white">Super Admin Panel</h1>
+                        <p class="text-purple-200">إدارة النظام الكامل</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="text-right">
+                        <p class="text-purple-200 text-sm">مرحباً،</p>
+                        <p class="text-white font-semibold" id="admin-name">Super Admin</p>
+                    </div>
+                    <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg text-white transition-colors">
+                        تسجيل خروج
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-gray-800 border-b border-gray-700">
+        <div class="container mx-auto px-6">
+            <div class="flex space-x-8 space-x-reverse overflow-x-auto">
+                <button class="tab-btn active py-4 px-6 text-sm font-medium border-b-2 border-purple-500 text-purple-400" data-tab="dashboard">
+                    لوحة التحكم
+                </button>
+                <button class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-300" data-tab="restaurants">
+                    إدارة المطاعم
+                </button>
+                <button class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-300" data-tab="permissions">
+                    الصلاحيات والاشتراكات
+                </button>
+                <button class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-300" data-tab="analytics">
+                    التحليلات والتقارير
+                </button>
+                <button class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-300" data-tab="system">
+                    إعدادات النظام
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-8">
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="stat-card card-bg rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 success-bg rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl">🏪</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-green-400" id="total-restaurants">0</h3>
+                    <p class="text-gray-400">إجمالي المطاعم</p>
+                </div>
+                
+                <div class="stat-card card-bg rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 warning-bg rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl">📊</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-yellow-400" id="active-restaurants">0</h3>
+                    <p class="text-gray-400">المطاعم النشطة</p>
+                </div>
+                
+                <div class="stat-card card-bg rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 gradient-bg rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl">💰</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-purple-400" id="total-revenue">0</h3>
+                    <p class="text-gray-400">إجمالي المبيعات</p>
+                </div>
+                
+                <div class="stat-card card-bg rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 danger-bg rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <span class="text-2xl">🛠️</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-red-400" id="pending-issues">0</h3>
+                    <p class="text-gray-400">المشاكل المعلقة</p>
+                </div>
+            </div>
+
+            <!-- Detailed Statistics Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <!-- Top Performing Restaurant -->
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-green-400">أفضل مطعم أداءً</h3>
+                    <div id="top-restaurant" class="text-center">
+                        <div class="text-2xl font-bold" id="top-restaurant-name">جاري التحميل...</div>
+                        <div class="text-sm text-gray-400" id="top-restaurant-revenue">0 ج.م</div>
+                        <div class="text-xs text-gray-500 mt-2" id="top-restaurant-orders">0 طلب</div>
+                    </div>
+                </div>
+
+                <!-- Growth Rate -->
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-blue-400">معدل النمو الشهري</h3>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-400" id="monthly-growth-rate">+0%</div>
+                        <div class="text-sm text-gray-400">مقارنة بالشهر الماضي</div>
+                        <div class="flex justify-center mt-2">
+                            <svg id="growth-indicator" class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Average Order Value -->
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-yellow-400">متوسط قيمة الطلب</h3>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-400" id="avg-order-value">0 ج.م</div>
+                        <div class="text-sm text-gray-400">لجميع المطاعم</div>
+                        <div class="text-xs text-gray-500 mt-2" id="avg-order-trend">بدون تغيير</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card-bg rounded-xl p-6">
+                    <h2 class="text-xl font-bold mb-6">آخر المطاعم المضافة</h2>
+                    <div class="space-y-4" id="recent-restaurants">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+                
+                <div class="card-bg rounded-xl p-6">
+                    <h2 class="text-xl font-bold mb-6">نظرة سريعة على النظام</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span>استخدام الخادم:</span>
+                            <span class="text-green-400" id="server-usage">75%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-green-500 h-2 rounded-full" id="server-usage-bar" style="width: 75%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <span>استخدام قاعدة البيانات:</span>
+                            <span class="text-yellow-400" id="db-usage">60%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2">
+                            <div class="bg-yellow-500 h-2 rounded-full" id="db-usage-bar" style="width: 60%"></div>
+                        </div>
+                        
+                        <div class="flex justify-between">
+                            <span>عدد الطلبات اليوم:</span>
+                            <span class="text-blue-400" id="daily-orders">0</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span>المطاعم النشطة حالياً:</span>
+                            <span class="text-purple-400" id="currently-active">0</span>
+                        </div>
+
+                        <div class="flex justify-between">
+                            <span>آخر تحديث:</span>
+                            <span class="text-gray-400" id="last-update">---</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Analytics -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">توزيع المطاعم حسب النوع</h3>
+                    <div class="space-y-3" id="subscription-breakdown">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">إحصائيات الأداء</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">معدل الاستجابة:</span>
+                            <span class="text-green-400" id="response-time">< 500ms</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">معدل الخطأ:</span>
+                            <span class="text-green-400" id="error-rate">< 0.1%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">وقت التشغيل:</span>
+                            <span class="text-green-400" id="uptime">99.9%</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">الطلبات/الدقيقة:</span>
+                            <span class="text-blue-400" id="requests-per-minute">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">التوقعات</h3>
+                    <div class="space-y-3">
+                        <div class="text-center p-3 bg-gray-700 rounded">
+                            <div class="text-sm text-gray-400">الإيرادات المتوقعة الشهر القادم</div>
+                            <div class="text-lg font-bold text-green-400" id="predicted-revenue">0 ج.م</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-700 rounded">
+                            <div class="text-sm text-gray-400">المطاعم الجديدة المتوقعة</div>
+                            <div class="text-lg font-bold text-blue-400" id="predicted-new-restaurants">0</div>
+                        </div>
+                        <div class="text-center p-3 bg-gray-700 rounded">
+                            <div class="text-sm text-gray-400">نمو الطلبات المتوقع</div>
+                            <div class="text-lg font-bold text-yellow-400" id="predicted-order-growth">+0%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Restaurants Management Tab -->
+        <div id="restaurants-tab" class="tab-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">إدارة المطاعم</h2>
+                <button onclick="showAddRestaurantModal()" class="action-btn bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg text-white transition-colors">
+                    ➕ إضافة مطعم جديد
+                </button>
+            </div>
+
+            <!-- Enhanced Search and Filters -->
+            <div class="card-bg rounded-xl p-6 mb-6">
+                <!-- Search Bar with Advanced Options -->
+                <div class="flex items-center mb-4">
+                    <div class="relative flex-grow">
+                        <input type="text" id="restaurant-search" placeholder="البحث في المطاعم (اسم، إيميل، هاتف)..." 
+                               class="w-full rounded-lg px-4 py-3 bg-gray-700 border-gray-600 text-white pr-10">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <button onclick="toggleAdvancedSearch()" id="advanced-search-btn" 
+                            class="mr-3 bg-purple-600 hover:bg-purple-700 px-4 py-3 rounded-lg text-white">
+                        بحث متقدم
+                    </button>
+                    <button onclick="clearAllFilters()" class="mr-2 bg-gray-600 hover:bg-gray-700 px-4 py-3 rounded-lg text-white">
+                        مسح الفلاتر
+                    </button>
+                </div>
+
+                <!-- Basic Filters Row -->
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+                    <select id="status-filter" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                        <option value="">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                        <option value="suspended">معلق</option>
+                    </select>
+                    <select id="plan-filter" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                        <option value="">جميع الخطط</option>
+                        <option value="trial">تجريبي</option>
+                        <option value="basic">أساسي</option>
+                        <option value="premium">مميز</option>
+                        <option value="enterprise">مؤسسي</option>
+                    </select>
+                    <select id="sort-filter" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                        <option value="created_at_desc">الأحدث أولاً</option>
+                        <option value="created_at_asc">الأقدم أولاً</option>
+                        <option value="name_asc">الاسم (أ-ي)</option>
+                        <option value="name_desc">الاسم (ي-أ)</option>
+                        <option value="revenue_desc">الإيرادات (عالي-منخفض)</option>
+                    </select>
+                    <select id="activity-filter" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                        <option value="">جميع الأنشطة</option>
+                        <option value="active_today">نشط اليوم</option>
+                        <option value="active_week">نشط هذا الأسبوع</option>
+                        <option value="inactive_month">غير نشط لشهر</option>
+                    </select>
+                    <button onclick="applyRestaurantFilters()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-white">
+                        تطبيق الفلاتر
+                    </button>
+                </div>
+
+                <!-- Advanced Search Panel (Hidden by default) -->
+                <div id="advanced-search-panel" class="hidden border-t border-gray-600 pt-4">
+                    <h4 class="text-sm font-semibold mb-3 text-gray-300">خيارات البحث المتقدم</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">تاريخ التسجيل من</label>
+                            <input type="date" id="date-from-filter" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">تاريخ التسجيل إلى</label>
+                            <input type="date" id="date-to-filter" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">عدد الطلبات</label>
+                            <select id="orders-count-filter" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm">
+                                <option value="">أي عدد</option>
+                                <option value="0">لا يوجد طلبات</option>
+                                <option value="1-10">1-10 طلبات</option>
+                                <option value="11-50">11-50 طلب</option>
+                                <option value="50+">أكثر من 50 طلب</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">إجمالي الإيرادات</label>
+                            <select id="revenue-filter" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm">
+                                <option value="">أي مبلغ</option>
+                                <option value="0">لا يوجد إيرادات</option>
+                                <option value="1-1000">1-1000 ج.م</option>
+                                <option value="1001-5000">1001-5000 ج.م</option>
+                                <option value="5000+">أكثر من 5000 ج.م</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">عدد المنتجات</label>
+                            <select id="products-count-filter" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm">
+                                <option value="">أي عدد</option>
+                                <option value="0">لا يوجد منتجات</option>
+                                <option value="1-10">1-10 منتجات</option>
+                                <option value="11-50">11-50 منتج</option>
+                                <option value="50+">أكثر من 50 منتج</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-300 mb-1">حالة الدفع</label>
+                            <select id="payment-status-filter" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm">
+                                <option value="">جميع الحالات</option>
+                                <option value="paid">مدفوع</option>
+                                <option value="pending">معلق</option>
+                                <option value="overdue">متأخر</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Filters Display -->
+                <div id="active-filters" class="flex flex-wrap gap-2 mt-4"></div>
+
+                <!-- Results Summary -->
+                <div id="results-summary" class="mt-4 text-sm text-gray-400 hidden">
+                    <span id="results-count">0</span> نتيجة من أصل <span id="total-count">0</span>
+                </div>
+            </div>
+
+            <!-- Restaurants Table -->
+            <div class="enhanced-table">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full table-auto enhanced-table">
+                        <thead class="bg-gray-700">
+                            <tr>
+                                <th class="px-6 py-4 text-right">اسم المطعم</th>
+                                <th class="px-6 py-4 text-center">الحالة</th>
+                                <th class="px-6 py-4 text-center">نوع الاشتراك</th>
+                                <th class="px-6 py-4 text-center">الطلبات الإلكترونية</th>
+                                <th class="px-6 py-4 text-center">الإحصائيات</th>
+                                <th class="px-6 py-4 text-center">تاريخ التسجيل</th>
+                                <th class="px-6 py-4 text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="restaurants-table-body" class="divide-y divide-gray-700">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Permissions Tab -->
+        <div id="permissions-tab" class="tab-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">إدارة الصلاحيات والاشتراكات</h2>
+            </div>
+
+            <!-- Restaurant Selection -->
+            <div class="card-bg rounded-xl p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <select id="permission-restaurant-select" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                        <option value="">اختر مطعم...</option>
+                    </select>
+                    <button onclick="loadRestaurantPermissions()" class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-white">
+                        تحميل الصلاحيات
+                    </button>
+                    <button onclick="savePermissions()" class="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg text-white">
+                        حفظ التغييرات
+                    </button>
+                </div>
+            </div>
+
+            <!-- Restaurant Information Display -->
+            <div id="restaurant-info-display">
+                <!-- This will be populated by JavaScript when a restaurant is selected -->
+            </div>
+
+            <!-- Restaurant Usage Statistics -->
+            <div id="restaurant-usage-stats">
+                <!-- This will be populated by JavaScript when a restaurant is selected -->
+            </div>
+
+            <!-- Permissions Grid -->
+            <div id="permissions-grid" class="permission-grid">
+                
+                <!-- Core Features -->
+                <div class="permission-card">
+                    <h3 class="text-lg font-bold mb-4 text-purple-400">الميزات الأساسية</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between">
+                            <span>إدارة المنيو</span>
+                            <input type="checkbox" name="menu_management" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>إدارة الفئات</span>
+                            <input type="checkbox" name="category_management" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>إدارة المنتجات</span>
+                            <input type="checkbox" name="product_management" class="permission-checkbox">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Order Features -->
+                <div class="permission-card">
+                    <h3 class="text-lg font-bold mb-4 text-green-400">نظام الطلبات</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between">
+                            <span>تفعيل الطلبات الأونلاين</span>
+                            <input type="checkbox" name="online_ordering" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>إدارة الطلبات</span>
+                            <input type="checkbox" name="order_management" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>تتبع الطلبات</span>
+                            <input type="checkbox" name="order_tracking" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>إشعارات الطلبات</span>
+                            <input type="checkbox" name="order_notifications" class="permission-checkbox">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Customer Features -->
+                <div class="permission-card">
+                    <h3 class="text-lg font-bold mb-4 text-yellow-400">ميزات العملاء</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between">
+                            <span>عرض المنيو فقط</span>
+                            <input type="checkbox" name="menu_view_only" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>تقييم المنتجات</span>
+                            <input type="checkbox" name="product_reviews" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>حفظ المفضلة</span>
+                            <input type="checkbox" name="favorites" class="permission-checkbox">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div class="permission-card">
+                    <h3 class="text-lg font-bold mb-4 text-blue-400">التحليلات والتقارير</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between">
+                            <span>تقارير المبيعات</span>
+                            <input type="checkbox" name="sales_reports" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>تحليل العملاء</span>
+                            <input type="checkbox" name="customer_analytics" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>إحصائيات المنتجات</span>
+                            <input type="checkbox" name="product_stats" class="permission-checkbox">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Subscription Limits -->
+                <div class="permission-card">
+                    <h3 class="text-lg font-bold mb-4 text-red-400">حدود الاشتراك</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between">
+                            <span>حد المنتجات</span>
+                            <input type="number" name="product_limit" class="permission-input w-20 rounded px-2 py-1" value="100">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>حد الفئات</span>
+                            <input type="number" name="category_limit" class="permission-input w-20 rounded px-2 py-1" value="20">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>حد الطلبات الشهرية</span>
+                            <input type="number" name="monthly_orders_limit" class="permission-input w-20 rounded px-2 py-1" value="1000">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Advanced Features -->
+                <div class="permission-card">
+                    <h3 class="text-lg font-bold mb-4 text-indigo-400">الميزات المتقدمة</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between">
+                            <span>إدارة المستخدمين</span>
+                            <input type="checkbox" name="user_management" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>نسخ احتياطية</span>
+                            <input type="checkbox" name="backup_access" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>تخصيص التصميم</span>
+                            <input type="checkbox" name="custom_branding" class="permission-checkbox">
+                        </label>
+                        <label class="flex items-center justify-between">
+                            <span>API Access</span>
+                            <input type="checkbox" name="api_access" class="permission-checkbox">
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics-tab" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">التحليلات والتقارير</h2>
+            
+            <!-- Date Range Selector -->
+            <div class="card-bg rounded-xl p-6 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <input type="date" id="start-date" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                    <input type="date" id="end-date" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                    <select id="restaurant-analytics-filter" class="rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white">
+                        <option value="">جميع المطاعم</option>
+                    </select>
+                    <button onclick="generateReports()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-lg text-white">
+                        إنشاء التقرير
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analytics Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">إجمالي المبيعات</h3>
+                    <p class="text-3xl font-bold text-green-400" id="analytics-revenue">0 ج.م</p>
+                    <p class="text-gray-400">في الفترة المحددة</p>
+                </div>
+                
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">عدد الطلبات</h3>
+                    <p class="text-3xl font-bold text-blue-400" id="analytics-orders">0</p>
+                    <p class="text-gray-400">طلب تم تنفيذه</p>
+                </div>
+                
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">متوسط قيمة الطلب</h3>
+                    <p class="text-3xl font-bold text-yellow-400" id="analytics-avg-order">0 ج.م</p>
+                    <p class="text-gray-400">للطلب الواحد</p>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">توزيع المبيعات حسب المطعم</h3>
+                    <div class="h-64">
+                        <canvas id="restaurant-sales-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">نمو الطلبات الشهرية</h3>
+                    <div class="h-64">
+                        <canvas id="monthly-growth-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Analytics Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">الطلبات اليومية (آخر 7 أيام)</h3>
+                    <div class="h-64">
+                        <canvas id="daily-orders-chart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">أداء المطاعم حسب حالة الاشتراك</h3>
+                    <div class="h-64">
+                        <canvas id="subscription-performance-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Settings Tab -->
+        <div id="system-tab" class="tab-content">
+            <h2 class="text-2xl font-bold mb-6">إعدادات النظام</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- System Health -->
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">حالة النظام</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span>حالة قاعدة البيانات</span>
+                            <span class="status-badge status-active">متصل</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>خدمة التخزين</span>
+                            <span class="status-badge status-active">يعمل</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>خدمة الإشعارات</span>
+                            <span class="status-badge status-active">متاح</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span>النسخ الاحتياطية</span>
+                            <span class="status-badge status-active">مفعل</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <button onclick="runSystemCheck()" class="w-full bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-white">
+                            فحص النظام
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Online Ordering Control -->
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">تحكم في الطلبات الإلكترونية</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+                            <div>
+                                <h4 class="font-semibold text-white">نظام الطلبات الإلكترونية</h4>
+                                <p class="text-sm text-gray-400" id="online-ordering-description">تحكم في تفعيل وتعطيل الطلبات الإلكترونية على مستوى النظام</p>
+                            </div>
+                            <div class="flex items-center">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="online-ordering-toggle" class="sr-only peer" onchange="toggleOnlineOrdering()">
+                                    <div class="w-14 h-7 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[4px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                                <span class="mr-3 text-sm font-medium" id="online-ordering-status">مفعل</span>
+                            </div>
+                        </div>
+                        <div id="online-ordering-message-container" class="p-3 bg-blue-900 rounded-lg">
+                            <label class="block text-sm font-medium mb-2 text-blue-300">رسالة للعملاء عند تعطيل النظام</label>
+                            <textarea id="online-ordering-message" class="w-full rounded-lg px-3 py-2 bg-gray-700 border-gray-600 text-white text-sm" rows="2" placeholder="نعتذر، نظام الطلبات الإلكترونية غير متاح حالياً...">نعتذر، نظام الطلبات الإلكترونية غير متاح حالياً. يرجى المحاولة لاحقاً أو الاتصال بالمطعم مباشرة.</textarea>
+                        </div>
+                        <button onclick="saveOnlineOrderingSettings()" class="w-full bg-blue-600 hover:bg-blue-700 px-4 py-3 rounded-lg text-white transition-colors">
+                            حفظ الإعدادات
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-8 mt-8">
+                <!-- System Actions -->
+                <div class="card-bg rounded-xl p-6">
+                    <h3 class="text-lg font-semibold mb-4">إجراءات النظام</h3>
+                    <div class="space-y-4">
+                        <button onclick="createBackup()" class="w-full bg-green-600 hover:bg-green-700 px-4 py-3 rounded-lg text-white text-right">
+                            إنشاء نسخة احتياطية
+                        </button>
+                        <button onclick="optimizeDatabase()" class="w-full bg-yellow-600 hover:bg-yellow-700 px-4 py-3 rounded-lg text-white text-right">
+                            تحسين قاعدة البيانات
+                        </button>
+                        <button onclick="clearCache()" class="w-full bg-purple-600 hover:bg-purple-700 px-4 py-3 rounded-lg text-white text-right">
+                            مسح الكاش
+                        </button>
+                        <button onclick="showMaintenanceMode()" class="w-full bg-orange-600 hover:bg-orange-700 px-4 py-3 rounded-lg text-white text-right">
+                            وضع الصيانة
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Logs -->
+            <div class="card-bg rounded-xl p-6 mt-8">
+                <h3 class="text-lg font-semibold mb-4">سجلات النظام</h3>
+                <div class="bg-gray-800 rounded-lg p-4 max-h-64 overflow-y-auto">
+                    <div id="system-logs" class="text-sm text-gray-300 space-y-1">
+                        <div>[2024-01-21 10:30:45] INFO: System started successfully</div>
+                        <div>[2024-01-21 10:31:02] INFO: Database connection established</div>
+                        <div>[2024-01-21 10:31:15] INFO: All services running normally</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Add Restaurant Modal -->
+    <div id="add-restaurant-modal" class="modal fixed inset-0 bg-black bg-opacity-75 backdrop-blur-sm z-50">
+        <div class="bg-gray-800 rounded-2xl p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-600">
+            <div class="flex justify-between items-center mb-8 pb-4 border-b border-gray-600">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                        <span class="text-white text-xl">🏪</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">إضافة مطعم جديد</h3>
+                        <p class="text-gray-400 text-sm">أضف مطعماً جديداً إلى النظام</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('add-restaurant-modal')" class="text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg p-2 transition-all duration-200 text-2xl">
+                    ×
+                </button>
+            </div>
+
+            <form id="add-restaurant-form" class="space-y-8">
+                <!-- معلومات المطعم الأساسية -->
+                <div class="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-6 border border-blue-500/20">
+                    <h4 class="text-lg font-semibold text-blue-400 mb-4 flex items-center">
+                        <span class="mr-2">📝</span>
+                        المعلومات الأساسية
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">اسم المطعم (عربي) *</label>
+                            <input type="text" name="name_ar" required 
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                                   placeholder="أدخل اسم المطعم بالعربية">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">اسم المطعم (إنجليزي) *</label>
+                            <input type="text" name="name_en" required 
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                                   placeholder="Enter restaurant name in English">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معلومات الاتصال -->
+                <div class="bg-gradient-to-r from-green-500/10 to-teal-500/10 rounded-xl p-6 border border-green-500/20">
+                    <h4 class="text-lg font-semibold text-green-400 mb-4 flex items-center">
+                        <span class="mr-2">📞</span>
+                        معلومات الاتصال
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">البريد الإلكتروني *</label>
+                            <input type="email" name="email" required 
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
+                                   placeholder="example@restaurant.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">رقم الهاتف</label>
+                            <input type="text" name="phone" 
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200"
+                                   placeholder="+20 xxx xxx xxxx">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كلمة المرور والأمان -->
+                <div class="bg-gradient-to-r from-red-500/10 to-pink-500/10 rounded-xl p-6 border border-red-500/20">
+                    <h4 class="text-lg font-semibold text-red-400 mb-4 flex items-center">
+                        <span class="mr-2">🔒</span>
+                        كلمة المرور والأمان
+                    </h4>
+                    <div class="form-group password-field">
+                        <label class="block text-sm font-medium mb-3 text-gray-200">كلمة المرور *</label>
+                        <div class="relative">
+                            <input type="password" name="password" id="add-restaurant-password" required 
+                                   class="w-full rounded-xl px-4 py-3 pr-12 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200" 
+                                   minlength="8" placeholder="أدخل كلمة مرور قوية للمطعم">
+                            <button type="button" onclick="togglePasswordVisibility('add-restaurant-password')" 
+                                    class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-400 transition-colors duration-200 text-lg">
+                                👁️
+                            </button>
+                        </div>
+                        <div class="mt-2 flex items-center text-xs text-gray-400">
+                            <span class="mr-2">💡</span>
+                            يجب أن تحتوي على 8 أحرف على الأقل مع استخدام أحرف وأرقام
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معلومات إضافية -->
+                <div class="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl p-6 border border-yellow-500/20">
+                    <h4 class="text-lg font-semibold text-yellow-400 mb-4 flex items-center">
+                        <span class="mr-2">📍</span>
+                        معلومات إضافية
+                    </h4>
+                    <div class="form-group">
+                        <label class="block text-sm font-medium mb-3 text-gray-200">العنوان</label>
+                        <textarea name="address" rows="3" 
+                                  class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 transition-all duration-200 resize-none"
+                                  placeholder="أدخل عنوان المطعم التفصيلي..."></textarea>
+                    </div>
+                </div>
+
+                <!-- إعدادات الاشتراك -->
+                <div class="bg-gradient-to-r from-purple-500/10 to-indigo-500/10 rounded-xl p-6 border border-purple-500/20">
+                    <h4 class="text-lg font-semibold text-purple-400 mb-4 flex items-center">
+                        <span class="mr-2">⚙️</span>
+                        إعدادات الاشتراك
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">نوع الاشتراك *</label>
+                            <select name="subscription_plan" required 
+                                    class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                                <option value="trial">🆓 تجريبي (30 يوم)</option>
+                                <option value="basic">🥉 أساسي</option>
+                                <option value="premium">🥈 مميز</option>
+                                <option value="enterprise">🥇 مؤسسي</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">الحالة *</label>
+                            <select name="status" required 
+                                    class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                                <option value="active">✅ نشط</option>
+                                <option value="inactive">⏸️ غير نشط</option>
+                                <option value="suspended">🚫 معلق</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم -->
+                <div class="flex justify-end space-x-4 space-x-reverse pt-8 border-t border-gray-600/50">
+                    <button type="button" onclick="closeModal('add-restaurant-modal')" 
+                            class="btn-secondary px-8 py-3 rounded-xl font-medium flex items-center space-x-2 space-x-reverse">
+                        <span>❌</span>
+                        <span>إلغاء</span>
+                    </button>
+                    <button type="submit" 
+                            class="btn-success px-8 py-3 rounded-xl font-medium flex items-center space-x-2 space-x-reverse shadow-lg">
+                        <span>✅</span>
+                        <span>إضافة المطعم</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Restaurant Modal -->
+    <div id="edit-restaurant-modal" class="modal fixed inset-0 bg-black bg-opacity-75 backdrop-blur-sm z-50">
+        <div class="bg-gray-800 rounded-2xl p-8 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-600">
+            <div class="flex justify-between items-center mb-8 pb-4 border-b border-gray-600">
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                        <span class="text-white text-xl">✏️</span>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-white">تعديل بيانات المطعم</h3>
+                        <p class="text-gray-400 text-sm">قم بتحديث معلومات المطعم</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('edit-restaurant-modal')" class="text-gray-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg p-2 transition-all duration-200 text-2xl">
+                    ×
+                </button>
+            </div>
+
+            <form id="edit-restaurant-form" class="space-y-8">
+                <!-- معلومات المطعم الأساسية -->
+                <div class="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-6 border border-blue-500/20">
+                    <h4 class="text-lg font-semibold text-blue-400 mb-4 flex items-center">
+                        <span class="mr-2">📝</span>
+                        المعلومات الأساسية
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">اسم المطعم (عربي) *</label>
+                            <input type="text" id="edit-restaurant-name-ar" name="name_ar" required 
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">اسم المطعم (إنجليزي) *</label>
+                            <input type="text" id="edit-restaurant-name-en" name="name_en" required
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معلومات الاتصال -->
+                <div class="bg-gradient-to-r from-green-500/10 to-teal-500/10 rounded-xl p-6 border border-green-500/20">
+                    <h4 class="text-lg font-semibold text-green-400 mb-4 flex items-center">
+                        <span class="mr-2">📞</span>
+                        معلومات الاتصال
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">البريد الإلكتروني *</label>
+                            <input type="email" id="edit-restaurant-email" name="email" required
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">رقم الهاتف *</label>
+                            <input type="tel" id="edit-restaurant-phone" name="phone" required
+                                   class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- تغيير كلمة المرور -->
+                <div class="bg-gradient-to-r from-red-500/10 to-pink-500/10 rounded-xl p-6 border border-red-500/20">
+                    <h4 class="text-lg font-semibold text-red-400 mb-4 flex items-center">
+                        <span class="mr-2">🔒</span>
+                        تغيير كلمة المرور
+                    </h4>
+                    <div class="form-group password-field">
+                        <label class="block text-sm font-medium mb-3 text-gray-200">كلمة المرور الجديدة</label>
+                        <div class="relative">
+                            <input type="password" id="edit-restaurant-password" name="password" 
+                                   class="w-full rounded-xl px-4 py-3 pr-12 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-all duration-200" 
+                                   minlength="8" placeholder="اتركها فارغة لعدم التغيير">
+                            <button type="button" onclick="togglePasswordVisibility('edit-restaurant-password')" 
+                                    class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-red-400 transition-colors duration-200 text-lg">
+                                👁️
+                            </button>
+                        </div>
+                        <div class="mt-2 flex items-center text-xs text-gray-400">
+                            <span class="mr-2">💡</span>
+                            اتركها فارغة لعدم تغيير كلمة المرور الحالية
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- معلومات إضافية -->
+                <div class="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl p-6 border border-yellow-500/20">
+                    <h4 class="text-lg font-semibold text-yellow-400 mb-4 flex items-center">
+                        <span class="mr-2">📍</span>
+                        معلومات إضافية
+                    </h4>
+                    <div class="form-group">
+                        <label class="block text-sm font-medium mb-3 text-gray-200">العنوان</label>
+                        <textarea id="edit-restaurant-address" name="address" rows="3"
+                                  class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 transition-all duration-200 resize-none"></textarea>
+                    </div>
+                </div>
+                
+                <!-- إعدادات الاشتراك -->
+                <div class="bg-gradient-to-r from-purple-500/10 to-indigo-500/10 rounded-xl p-6 border border-purple-500/20">
+                    <h4 class="text-lg font-semibold text-purple-400 mb-4 flex items-center">
+                        <span class="mr-2">⚙️</span>
+                        إعدادات الاشتراك
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">نوع الاشتراك</label>
+                            <select id="edit-restaurant-plan" name="subscription_plan"
+                                    class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                                <option value="trial">🆓 تجريبي</option>
+                                <option value="basic">🥉 أساسي</option>
+                                <option value="premium">🥈 مميز</option>
+                                <option value="enterprise">🥇 مؤسسي</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="block text-sm font-medium mb-3 text-gray-200">الحالة</label>
+                            <select id="edit-restaurant-status" name="status"
+                                    class="w-full rounded-xl px-4 py-3 bg-gray-700/50 border border-gray-600 text-white focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                                <option value="active">✅ نشط</option>
+                                <option value="suspended">🚫 معلق</option>
+                                <option value="inactive">⏸️ غير نشط</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Online Ordering Permission -->
+                <div class="border-t border-gray-600 pt-6">
+                    <h4 class="text-lg font-semibold mb-4 text-purple-400">إعدادات الطلبات الإلكترونية</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-center justify-between p-4 bg-gray-700 rounded-lg">
+                            <div>
+                                <h5 class="font-semibold text-white">نظام الطلبات الإلكترونية</h5>
+                                <p class="text-sm text-gray-400">السماح للعملاء بطلب المنتجات إلكترونياً</p>
+                            </div>
+                            <div class="flex items-center">
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="edit-online-ordering-enabled" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300">سبب التعطيل (اختياري)</label>
+                            <textarea id="edit-online-ordering-reason" rows="3" placeholder="أدخل سبب تعطيل الطلبات الإلكترونية..." 
+                                      class="w-full rounded-lg px-4 py-2 bg-gray-700 border-gray-600 text-white text-sm"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التحكم -->
+                <div class="flex justify-end space-x-4 space-x-reverse pt-8 border-t border-gray-600/50">
+                    <button type="button" onclick="closeModal('edit-restaurant-modal')" 
+                            class="btn-secondary px-8 py-3 rounded-xl font-medium flex items-center space-x-2 space-x-reverse">
+                        <span>❌</span>
+                        <span>إلغاء</span>
+                    </button>
+                    <button type="button" onclick="saveRestaurantEdit()" 
+                            class="btn-primary px-8 py-3 rounded-xl font-medium flex items-center space-x-2 space-x-reverse shadow-lg">
+                        <span>💾</span>
+                        <span>حفظ التغييرات</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-4 space-x-reverse">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+            <span class="text-gray-700">جاري المعالجة...</span>
+        </div>
+    </div>
+
+    <script>
+        // Password visibility toggle function
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const button = event.target;
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+    </script>
+    <script src="super-admin-script.js"></script>
+</body>
+</html>

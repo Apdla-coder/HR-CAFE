@@ -1,0 +1,3061 @@
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>المنتجات</title>
+    <!-- DNS prefetch for external resources -->
+    <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
+    <link rel="dns-prefetch" href="//images.weserv.nl">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://images.weserv.nl" crossorigin>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' fill='%23ffffff'/></svg>">
+    <link rel="stylesheet" href="assets/css/tailwind.css" media="all">
+    <link rel="preload" href="assets/css/tailwind.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="assets/css/tailwind.css"></noscript>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js/dist/umd/supabase.min.js" defer></script>
+    <script src="config.js" defer></script>
+    <script src="database.js" defer></script>
+    <script src="product-ratings.js" defer></script>
+    <style>
+    /* Theme Variables */
+    :root {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #e2e8f0;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+    --card-bg: white;
+    --card-border: #e2e8f0;
+    --header-bg: white;
+    --header-border: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --text-primary: #ffffff;
+    --text-secondary: #e2e8f0;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --header-bg: #1e293b;
+    --header-border: #334155;
+    }
+
+    /* Dark theme text colors */
+    [data-theme="dark"] .product-name {
+    color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .product-name-en {
+    color: #f1f5f9 !important;
+    }
+
+    [data-theme="dark"] .product-description {
+    color: #cbd5e1 !important;
+    }
+
+    [data-theme="dark"] .product-rating {
+    color: #f1f5f9 !important;
+    border-bottom-color: #334155 !important;
+    }
+
+    [data-theme="dark"] .section-title {
+    color: #ffffff !important;
+    }
+
+    [data-theme="dark"] .section-filter-btn {
+    color: #ffffff !important;
+    }
+
+    [data-theme="dark"] #productsView .sticky.top-0 .text-gray-600 {
+    color: #ffffff !important;
+    }
+
+    [data-theme="dark"] #productsView button[onclick="backToCategories()"] {
+    color: #ffffff !important;
+    }
+
+    [data-theme="dark"] #selectedCategoryTitle {
+    color: #fbbf24 !important;
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1000;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 50px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .theme-toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .theme-toggle span {
+    font-size: 20px;
+    transition: all 0.3s ease;
+    }
+
+    body {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    min-height: 100vh;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    }
+
+    #menuHeader {
+        background: var(--header-bg);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border-bottom: 1px solid var(--header-border);
+        transition: all 0.3s ease;
+    }
+
+    .product-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        border: 1px solid var(--card-border);
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .product-action-buttons {
+        transition: all 0.3s ease;
+        margin-top: 12px;
+    }
+
+    .call-captain-btn,
+    .product-order-btn {
+        border-radius: 8px !important;
+        font-size: 0.85rem !important;
+        padding: 8px 12px !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.02em;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3) !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .call-captain-btn {
+        background: #10b981;
+        color: white;
+    }
+
+    .product-order-btn {
+        background: #f97316;
+        color: white;
+    }
+
+    .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .call-captain-btn:hover {
+        background: #059669;
+        transform: translateY(-1px);
+    }
+
+    .product-order-btn:hover {
+        background: #ea580c;
+        transform: translateY(-1px);
+    }
+
+    .product-actions {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        gap: 8px;
+        z-index: 10;
+    }
+
+    .favorite-heart,
+    .rating-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: none;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .favorite-heart:hover,
+    .rating-btn:hover {
+        background: #f1f5f9;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+
+    .product-rating {
+        margin: 8px 0;
+        padding: 4px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .star-rating input[type="radio"] {
+        display: none;
+    }
+
+    .star-rating label {
+        cursor: pointer;
+        font-size: 2rem;
+        color: #d1d5db;
+        transition: color 0.2s ease;
+    }
+
+    .star-rating input[type="radio"]:checked ~ label,
+    .star-rating label:hover,
+    .star-rating label:hover ~ label {
+        color: #fbbf24 !important;
+    }
+
+    #tableSelectionModal {
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    #tableSelectionModal .bg-white {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border-radius: 12px;
+        max-width: 500px;
+    }
+
+
+    #quickTableSelection {
+        background: var(--bg-primary);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        padding: 16px;
+    }
+
+    .table-btn {
+        background: var(--card-bg);
+        border: 2px solid var(--card-border);
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 15px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        min-height: 48px;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    .table-btn:hover {
+        background: var(--bg-secondary);
+        border-color: #3b82f6;
+        color: #3b82f6;
+    }
+
+    .table-btn:active {
+        transform: translateY(-1px);
+    }
+
+    .table-btn.selected {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+        box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    #tableSelectionModal .border-t {
+        border-image: linear-gradient(90deg, transparent, #e2e8f0, transparent) 1;
+        position: relative;
+    }
+
+    #tableSelectionModal .bg-blue-50 {
+        background: linear-gradient(135deg, 
+            rgba(239, 246, 255, 0.8) 0%, 
+            rgba(219, 234, 254, 0.8) 100%);
+        border: 1px solid rgba(147, 197, 253, 0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    #manualTableInput {
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        box-shadow: 
+            inset 0 2px 4px rgba(0, 0, 0, 0.06),
+            0 1px 2px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    #confirmTableBtn {
+        background: linear-gradient(135deg, #10b981, #059669, #047857);
+        border: none;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 
+            0 8px 20px rgba(16, 185, 129, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button[onclick="skipTableSelection()"] {
+        background: linear-gradient(135deg, 
+            rgba(255, 255, 255, 0.8) 0%, 
+            rgba(248, 250, 252, 0.8) 100%);
+        border: 2px solid rgba(139, 92, 246, 0.2);
+        color: #8b5cf6;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+
+    button[onclick="skipTableSelection()"]:hover {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        border-color: #7c3aed;
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+    }
+
+    @keyframes modalBackdropFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    @keyframes modalSlideUp {
+        from { 
+            opacity: 0;
+            transform: translateY(30px) scale(0.9);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @media (max-width: 768px) {
+        #tableSelectionModal .bg-white {
+            margin: 0.5rem !important;
+            padding: 1rem !important;
+            width: calc(100% - 1rem) !important;
+            max-width: calc(100% - 1rem) !important;
+            min-width: auto !important;
+        }
+        
+        #tableSelectionModal h2 {
+            font-size: 1rem !important;
+        }
+        
+        #tableSelectionModal .w-10 {
+            width: 2rem !important;
+            height: 2rem !important;
+        }
+        
+        .table-btn {
+            min-height: 40px !important;
+            font-size: 12px !important;
+            padding: 8px 4px !important;
+            border-radius: 8px !important;
+        }
+        
+        #quickTableSelection {
+            gap: 0.25rem !important;
+            padding: 0.5rem !important;
+            grid-template-columns: repeat(6, 1fr) !important;
+        }
+        
+        #manualTableInput {
+            width: 70px !important;
+            padding: 0.5rem !important;
+            font-size: 12px !important;
+        }
+        
+        #confirmTableBtn {
+            padding: 0.75rem 1rem !important;
+            font-size: 13px !important;
+        }
+    }
+
+    /* Medium screens - 2-3 columns */
+    @media (min-width: 768px) {
+        .products-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+            gap: 1.5rem !important;
+        }
+    }
+
+    /* Large screens optimization */
+    @media (min-width: 1200px) {
+        .container {
+            max-width: 1200px !important;
+            padding-left: 2rem !important;
+            padding-right: 2rem !important;
+        }
+        
+        /* Grid layout for larger screens */
+        #categoriesGrid {
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 2rem !important;
+            max-width: 1200px !important;
+        }
+        
+        /* Product cards grid for larger screens */
+        .products-grid {
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+            gap: 2rem !important;
+            max-width: 1400px !important;
+        }
+        
+        /* Product card enhancements */
+        .product-card {
+            padding: 1.5rem !important;
+            min-height: 380px !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        
+        .product-content {
+            flex: 1 !important;
+        }
+        
+        /* Improved spacing for action buttons */
+        .product-action-buttons {
+            margin-top: auto !important;
+            padding-top: 1rem !important;
+            gap: 1rem !important;
+        }
+        
+        .call-captain-btn,
+        .product-order-btn {
+            padding: 12px 24px !important;
+            font-size: 1rem !important;
+            min-height: 48px !important;
+        }
+        
+        /* Theme toggle positioning for large screens */
+        .theme-toggle {
+            top: 30px !important;
+            left: 30px !important;
+            padding: 12px 20px !important;
+        }
+        
+        /* Header improvements */
+        #menuHeader {
+            padding: 1.5rem 2rem !important;
+        }
+        
+        /* Modal improvements for large screens */
+        #tableSelectionModal .bg-white {
+            max-width: 600px !important;
+            padding: 2rem !important;
+        }
+        
+        #quickTableSelection {
+            gap: 1rem !important;
+            padding: 1.5rem !important;
+        }
+        
+        .table-btn {
+            min-height: 60px !important;
+            font-size: 1.1rem !important;
+        }
+        
+        /* Captain modal improvements */
+        #captainModal .bg-white {
+            max-width: 700px !important;
+            padding: 2rem !important;
+        }
+        
+        /* Rating modal improvements */
+        #ratingModal .bg-white {
+            max-width: 500px !important;
+            padding: 2rem !important;
+        }
+        
+        .star-rating label {
+            font-size: 2.5rem !important;
+        }
+        
+        /* Favorites section improvements */
+        #favoritesSection .grid {
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)) !important;
+            gap: 2rem !important;
+        }
+    }
+
+    /* Extra large screens - 6 columns fixed */
+    @media (min-width: 1400px) {
+        .container {
+            max-width: 1400px !important;
+            padding-left: 3rem !important;
+            padding-right: 3rem !important;
+        }
+        
+        #categoriesGrid {
+            grid-template-columns: repeat(5, 1fr) !important;
+            gap: 2.5rem !important;
+        }
+        
+        .products-grid {
+            grid-template-columns: repeat(6, 1fr) !important;
+            gap: 2rem !important;
+            max-width: 1400px !important;
+        }
+        
+        .product-card {
+            min-height: 420px !important;
+            padding: 1.75rem !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        #tableSelectionModal .bg-white {
+            margin: 0.25rem !important;
+            padding: 0.75rem !important;
+            width: calc(100% - 0.5rem) !important;
+            border-radius: 0.75rem !important;
+        }
+        
+        .table-btn {
+            min-height: 36px !important;
+            font-size: 11px !important;
+            padding: 6px 2px !important;
+            border-radius: 6px !important;
+        }
+        
+        #quickTableSelection {
+            gap: 0.125rem !important;
+            padding: 0.25rem !important;
+            grid-template-columns: repeat(6, 1fr) !important;
+        }
+        
+        #manualTableInput {
+            width: 60px !important;
+            padding: 0.5rem !important;
+            font-size: 11px !important;
+        }
+        
+        #confirmTableBtn {
+            padding: 0.625rem 0.75rem !important;
+            font-size: 12px !important;
+        }
+        
+        #tableSelectionModal h2 {
+            font-size: 0.875rem !important;
+        }
+        
+        #tableSelectionModal p {
+            font-size: 0.75rem !important;
+        }
+    }
+
+    #menuHeader, 
+    #socialLinksContainer, 
+    #socialLinksContainer a, 
+    #reviewButtonHeader, 
+    #reviewFab, 
+    .fab-text, 
+    .loading-screen, 
+    .category-card, 
+    .section-title, 
+    #productsView .sticky.top-0 {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    [style*="perspective"] {
+        perspective: none !important;
+    }
+
+    .menu-card:hover, .category-card:hover {
+        transform: translateY(-2px) !important;
+    }
+
+    .product-card:hover {
+        transform: translateY(-2px) !important;
+    }
+
+    .floating {
+        animation: none !important;
+    }
+
+    .floating-mascot {
+        animation: none !important;
+    }
+
+    .product-card {
+        min-height: 200px !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: row !important;
+        position: relative !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        border: 1px solid #e2e8f0 !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    .product-image-wrapper {
+        width: 140px !important;
+        height: 200px !important;
+        flex-shrink: 0 !important;
+        position: relative !important;
+        overflow: hidden !important;
+    }
+
+    .product-image {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center !important;
+        display: block !important;
+    }
+
+    .fallback-thumb {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 2.5rem !important;
+        background: linear-gradient(135deg, #f3f4f6, #e5e7eb) !important;
+        color: #9ca3af !important;
+    }
+
+    #captainModal {
+        background: rgba(0, 0, 0, 0.5);
+    }
+
+    #captainModal .bg-white {
+        background: white;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        border-radius: 12px;
+        max-width: 500px;
+    }
+
+
+    #captainModal .space-y-2 {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px;
+    }
+
+
+    #captainModal .space-y-2 label {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    #captainModal .space-y-2 label:hover {
+        background: #f1f5f9;
+        border-color: #3b82f6;
+    }
+
+    #captainModal .space-y-2 label:has(input[type="radio"]:checked) {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    #captainModal input[type="radio"] {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #d1d5db;
+        border-radius: 50%;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    #captainModal input[type="radio"]:checked {
+        background: #3b82f6;
+        border-color: #3b82f6;
+    }
+
+
+    #captainNotes {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 12px;
+        transition: all 0.3s ease;
+    }
+
+
+    #captainModal .bg-amber-50 {
+        background: #fef3c7;
+        border: 1px solid #f59e0b;
+        border-radius: 8px;
+        padding: 12px;
+    }
+
+    #submitCaptainBtn {
+        background: #f59e0b;
+        border: none;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+
+
+    .success-circle {
+        animation: successCircleScale 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .success-circle::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: conic-gradient(from 0deg, #10b981, #059669, #047857, #10b981);
+        opacity: 0.1;
+        animation: rotate 3s linear infinite;
+        border-radius: 50%;
+    }
+
+    .success-check {
+        animation: successCheckDraw 0.8s ease-out 0.3s both;
+    }
+
+    @keyframes successCircleScale {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes successCheckDraw {
+        0% {
+            stroke-dasharray: 0, 50;
+            opacity: 0;
+        }
+        50% {
+            opacity: 1;
+        }
+        100% {
+            stroke-dasharray: 50, 0;
+            opacity: 1;
+        }
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    #captainConfirmationModal {
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        animation: modalBackdropFadeIn 0.4s ease;
+    }
+
+    #captainConfirmationModal .bg-white {
+        animation: confirmationSlideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes confirmationSlideIn {
+        from { 
+            opacity: 0; 
+            transform: scale(0.7) translateY(50px) rotate(-5deg); 
+        }
+        to { 
+            opacity: 1; 
+            transform: scale(1) translateY(0) rotate(0deg); 
+        }
+    }
+
+    .product-content {
+        flex: 1 !important;
+        padding: 12px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        min-height: 200px !important;
+        overflow: visible !important;
+    }
+
+    .product-action-buttons {
+        position: absolute !important;
+        bottom: 8px !important;
+        left: 8px !important;
+        right: 8px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        z-index: 10 !important;
+    }
+
+    .call-captain-btn,
+    .product-order-btn {
+        font-size: 0.75rem !important;
+        padding: 8px 10px !important;
+        border-radius: 6px !important;
+        border: none !important;
+        color: white !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+    }
+
+    .call-captain-btn {
+        background: linear-gradient(135deg, #10b981, #059669) !important;
+    }
+
+    .product-order-btn {
+        background: linear-gradient(135deg, #f97316, #ea580c) !important;
+    }
+
+    /* Floating Captain Button */
+    #captainFab {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #10b981, #059669, #047857);
+        border: none;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+        animation: fabFloat 3s ease-in-out infinite;
+    }
+
+    #captainFab:hover {
+        transform: scale(1.1) translateY(-5px);
+        box-shadow: 0 8px 30px rgba(16, 185, 129, 0.6);
+    }
+
+    #captainFab:active {
+        transform: scale(0.95);
+    }
+
+    @keyframes fabFloat {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @media (max-width: 768px) {
+        #captainFab {
+            bottom: 20px;
+            left: 20px;
+            width: 54px;
+            height: 54px;
+            font-size: 20px;
+        }
+    }
+
+    .product-order-btn {
+        background: linear-gradient(135deg, #f97316, #ea580c) !important;
+    }
+
+    .product-header {
+        margin-bottom: 8px !important;
+    }
+
+    .product-name {
+        font-size: 1rem !important;
+        line-height: 1.3 !important;
+        margin-bottom: 4px !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+    }
+
+    .product-name-en {
+        font-size: 0.8rem !important;
+        margin-bottom: 4px !important;
+        color: #d1d5db !important;
+        opacity: 0.9 !important;
+    }
+
+    .product-description {
+        font-size: 0.75rem !important;
+        line-height: 1.2 !important;
+        color: #d1d5db !important;
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+        margin-bottom: 6px !important;
+    }
+
+    .product-footer {
+        margin-top: auto !important;
+    }
+
+    .price-chip {
+        font-size: 0.75rem !important;
+        padding: 3px 6px !important;
+        margin: 2px 2px 2px 0 !important;
+        border-radius: 8px !important;
+        display: inline-block !important;
+    }
+
+    .loading-screen {
+        position: fixed;
+        inset: 0;
+        background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+    }
+
+    .loading-screen.hidden {
+        display: none !important;
+    }
+
+    .loader {
+    --ANIMATION-DELAY-MULTIPLIER: 70ms;
+    padding: 20px;
+    margin: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    overflow: visible;
+    }
+    .loader span {
+    padding: 0;
+    margin: 0 3px;
+    letter-spacing: normal;
+    animation-delay: 0s;
+    transform: translateY(4rem);
+    animation: hideAndSeek 1s alternate infinite cubic-bezier(0.86, 0, 0.07, 1);
+    color: var(--text-primary);
+    font-size: 3rem;
+    font-weight: 900;
+    text-shadow: 0 0 20px rgba(30, 41, 59, 0.3);
+    display: inline-block;
+    }
+    .loader .l {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 0);
+    }
+    .loader .o {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 1);
+    }
+    .loader .a {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 2);
+    }
+    .loader .d {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 3);
+    }
+    .loader .ispan {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 4);
+    }
+    .loader .n {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 5);
+    }
+    .loader .g {
+    animation-delay: calc(var(--ANIMATION-DELAY-MULTIPLIER) * 6);
+    }
+    .letter {
+    width: fit-content;
+    height: 3rem;
+    }
+    .i {
+    margin-inline: 5px;
+    }
+    @keyframes hideAndSeek {
+    0% {
+        transform: translateY(4rem);
+    }
+    100% {
+        transform: translateY(0rem);
+    }
+    }
+
+    .menu-card, .category-card, .product-card {
+        transform-style: preserve-3d;
+        transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .product-card{
+        display: flex;
+        flex-direction: column;
+        background-color: #11192b !important;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        height: 100%;
+        max-width: 100%;
+        position: relative;
+    }
+
+
+    .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    @media (max-width: 767px) {
+        .product-card {
+            flex-direction: row !important;
+            height: auto !important;
+            min-height: 320px !important;
+            max-width: 100% !important;
+            display: flex !important;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .product-card {
+            flex-direction: column;
+            height: auto;
+            min-height: 280px;
+            max-height: 320px;
+        }
+        
+        .product-content {
+            padding: 16px;
+        }
+        
+        .product-name {
+            font-size: 0.95rem;
+        }
+        
+        .call-captain-btn,
+        .product-order-btn {
+            font-size: 0.8rem !important;
+            padding: 7px 10px !important;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .product-card {
+            flex-direction: column;
+            height: auto;
+            min-height: 280px;
+            max-height: 320px;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .product-card {
+            min-height: 260px;
+            max-height: 280px;
+        }
+        
+        .product-content {
+            padding: 16px;
+        }
+        
+        .product-name {
+            font-size: 0.95rem;
+        }
+        
+        .call-captain-btn,
+        .product-order-btn {
+            font-size: 0.8rem !important;
+            padding: 6px 10px !important;
+        }
+    }
+
+    @media (min-width: 1536px) {
+        .product-card {
+            min-height: 250px;
+            max-height: 270px;
+        }
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .price-chip {
+        background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+        color: #1f2937 !important;
+        font-weight: 700 !important;
+        font-size: 0.9rem !important;
+        padding: 6px 12px !important;
+        border-radius: 8px !important;
+        box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3) !important;
+        text-shadow: none !important;
+    }
+
+    .product-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .badge-featured {
+        background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+        color: white !important;
+        padding: 4px 8px !important;
+        border-radius: 6px !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        position: absolute !important;
+        top: 8px !important;
+        right: 8px !important;
+        z-index: 10 !important;
+        box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3) !important;
+    }
+
+    .product-content {
+        flex: 1;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .product-header {
+        margin-bottom: 12px;
+    }
+
+    .product-name {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 4px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-name-en {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 6px;
+        font-style: italic;
+        font-weight: 400;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-description {
+        font-size: 0.8rem;
+        color: #64748b;
+        line-height: 1.4;
+        margin-top: 4px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .product-image-wrapper {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 200px;
+        flex-shrink: 0;
+        border-radius: 12px 12px 0 0;
+        background: #f3f4f6;
+    }
+
+    .product-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        animation: imageLoadFloat 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        transform-origin: center;
+    }
+
+    .product-image.loaded {
+        animation: none !important;
+    }
+
+    @media (max-width: 767px) {
+        .product-image-wrapper {
+            width: 100% !important;
+            height: 150px !important;
+            flex-shrink: 0 !important;
+            display: block !important;
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+        .product-image-wrapper {
+            width: 100%;
+            height: 180px;
+            flex-shrink: 0;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .product-image-wrapper {
+            width: 100%;
+            height: 140px;
+            flex-shrink: 0;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .product-image-wrapper {
+            width: 100%;
+            height: 130px;
+            flex-shrink: 0;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .product-name {
+            font-size: 1.2rem;
+        }
+        
+        .product-description {
+            font-size: 0.9rem;
+        }
+        
+        .product-content {
+            padding: 20px 24px;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .product-name {
+            font-size: 1.3rem;
+        }
+        
+        .product-description {
+            font-size: 0.95rem;
+        }
+    }
+
+    .category-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+
+    .menu-card:hover, .category-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .floating {
+        animation: floating3D 6s ease-in-out infinite;
+    }
+
+    @keyframes floating3D {
+        0%, 100% {
+            transform: translateY(0px) rotateX(0deg) rotateY(0deg);
+        }
+        50% {
+            transform: translateY(-20px) rotateX(5deg) rotateY(5deg);
+        }
+    }
+
+    .section-title {
+        padding: 0.75rem 1rem;
+        background: var(--card-bg);
+        border-radius: 12px;
+        border-right: 4px solid #3b82f6;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+        font-weight: 700;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-filter-btn {
+        background: var(--card-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--card-border);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .section-filter-btn:hover {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border-color: #3b82f6;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .section-filter-btn.active {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+        box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        font-weight: 700;
+    }
+
+    #productsView {
+        background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    }
+
+    #productsView .sticky.top-0 {
+        background: var(--header-bg);
+        backdrop-filter: blur(12px);
+        border-bottom: 2px solid var(--header-border);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    #productsView .sticky.top-0 .text-gray-600 {
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    #productsView button[onclick="backToCategories()"] {
+        background: var(--card-bg) !important;
+        color: var(--text-primary) !important;
+        border: 1px solid var(--card-border) !important;
+    }
+
+    #productsView button[onclick="backToCategories()"]:hover {
+        background: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
+        border-color: #3b82f6 !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+    }
+
+    #selectedCategoryTitle {
+        color: var(--primary-color) !important;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .category-name {
+        color: var(--primary-color) !important;
+        font-weight: 700;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        letter-spacing: -0.01em;
+    }
+
+    #menuHeader {
+        padding-bottom: 2rem;
+    }
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 1.5rem;
+        padding: 1rem 0;
+    }
+
+    @media (min-width: 640px) {
+        .category-grid {
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 2rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .category-grid {
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 2.5rem;
+        }
+    }
+
+    .category-products-group {
+        margin-bottom: 4rem;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .category-products-group:last-child {
+        border-bottom: none;
+        margin-bottom: 2rem;
+    }
+
+    .category-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--primary-color);
+        display: block;
+        width: 100%;
+    }
+
+    .section-group {
+        margin-bottom: 2.5rem;
+        clear: both;
+        width: 100%;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0 16px;
+    }
+
+    .section-group:last-child {
+        margin-bottom: 1.5rem;
+    }
+
+    .productsContainer{
+        display: grid;
+    }
+    
+    /* Responsive grid for large screens */
+    @media (min-width: 1536px) {
+        .productsContainer {
+            grid-template-columns: repeat(6, 1fr) !important;
+            gap: 1.5rem !important;
+        }
+    }
+    
+    @media (min-width: 1280px) and (max-width: 1535px) {
+        .productsContainer {
+            grid-template-columns: repeat(4, 1fr) !important;
+            gap: 1.25rem !important;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .section-group {
+            padding: 0 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .product-card {
+            margin: 0 auto 12px auto !important;
+            max-width: 100% !important;
+            height: auto !important;
+        }
+        
+        .product-content {
+            padding: 12px 16px !important;
+            height: 100% !important;
+        }
+        
+        .product-name {
+            font-size: 1rem !important;
+        }
+        
+        .product-description {
+            font-size: 0.8rem !important;
+        }
+        
+        .product-image-wrapper {
+            width: 50% !important;
+            height: 318px !important;
+        }
+        
+        .product-image {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .restaurantLogo {
+            width: 80px;
+            height: 80px;
+        }
+        
+        #reviewFabContainer {
+            left: 12px !important;
+            top: 12px !important;
+        }
+        
+        #reviewFab {
+            width: 48px;
+            height: 48px;
+        }
+        
+        #reviewFab svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .fab-text {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+        }
+        
+        #socialLinksContainer {
+            padding: 0.5rem;
+            gap: 0.5rem;
+        }
+        
+        #socialLinksContainer a {
+            width: 36px;
+            height: 36px;
+        }
+        
+        #socialLinksContainer svg {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .price-chip {
+        transition: all 0.2s ease;
+        cursor: default;
+    }
+
+    .price-chip:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+
+    .product-image,
+    #adBannerContainer img {
+        background-color: rgba(255, 255, 255, 0.05);
+        animation: imageFadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes imageFadeIn {
+        from {
+            opacity: 0.7;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes imageLoadFloat {
+        0% {
+            opacity: 0;
+            transform: scale(0.9) translateY(10px);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.02) translateY(-5px);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    .fallback-thumb,
+    .category-icon {
+        font-size: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(249,115,22,0.1), rgba(16,185,129,0.1));
+        width: 100%;
+        height: 100%;
+        color: rgba(255, 255, 255, 0.8);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        border-radius: 12px 12px 0 0;
+    }
+
+    img[loading="lazy"] {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.1) 25%, rgba(255, 255, 255, 0.2) 50%, rgba(255, 255, 255, 0.1) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 2s infinite;
+    }
+
+    img[onerror] {
+        max-width: 100%;
+        height: auto;
+        display: block;
+    }
+    </style>
+    </head>
+    <body class="min-h-screen">
+
+    <div id="loadingScreen" class="loading-screen">
+    <div class="loader">
+        <span class="letter g">G</span>
+        <span class="letter n">N</span>
+        <span class="letter ispan i">I</span>
+        <span class="letter d">D</span>
+        <span class="letter a">A</span>
+        <span class="letter o">O</span>
+        <span class="letter l">L</span>
+    </div>
+    </div>
+
+    <!-- Header with Back Button -->
+    <header id="menuHeader" class="sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 md:px-6 py-3 flex items-center justify-between">
+    <!-- Back Button -->
+    <button onclick="goBackToMenu()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors font-medium text-gray-700 text-sm">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+    </svg>
+    رجوع
+    </button>
+
+    <!-- Category Title -->
+    <h2 id="selectedCategoryTitle" class="text-xl md:text-2xl font-bold" style="color: var(--primary-color);"></h2>
+
+    <div style="width: 100px;"></div>
+    </div>
+
+    <!-- Section Filters -->
+    <div id="sectionFiltersContainer" class="max-w-7xl mx-auto px-3 md:px-6 pb-3 hidden">
+    <div class="flex flex-wrap gap-2 items-center">
+    <span class="text-sm font-semibold" style="color: #4b5563;">فلترة حسب القسم:</span>
+    <div id="sectionFilters" class="flex flex-wrap gap-2">
+    <button onclick="filterBySection('all')" class="section-filter-btn active px-3 py-1 rounded-full text-sm font-medium transition-all" data-section="all">
+    الكل
+    </button>
+    </div>
+    </div>
+    </div>
+    </header>
+
+    <!-- Products Container -->
+    <main class="max-w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-4 md:py-6">
+    <div id="productsContainer" class="productsContainer grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-8 md:py-12 space-y-2">
+    <svg class="w-12 h-12 md:w-16 md:h-16 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+    </svg>
+    <p id="emptyStateMessage" class="text-gray-500 text-sm md:text-base font-medium">
+    لا توجد منتجات متاحة
+    </p>
+    <p class="text-xs md:text-sm text-gray-400">
+    جرّب تعديل الفئة أو البحث عن كلمة مختلفة.
+    </p>
+    </div>
+    </main>
+
+    <!-- Footer -->
+    <footer id="productsPageFooter" class="bg-gray-900 text-gray-300 py-8 mt-12 border-t border-gray-800">
+        <div class="container mx-auto px-4">
+            <div class="text-center space-y-4">
+                <div class="space-y-2">
+                    <p class="text-sm md:text-base font-medium">
+                        تم التطوير بواسطة شركة العبد للبرمجيات
+                    </p>
+                    <p class="text-xs md:text-sm text-gray-400">
+                        Developed by Al-Abd Software Company
+                    </p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-sm md:text-base">
+                        م. عبدالله هاني
+                    </p>
+                    <p class="text-xs md:text-sm text-gray-400">
+                        Eng. Abdullah Hani
+                    </p>
+                </div>
+                <div class="space-y-1">
+                    <p class="text-sm md:text-base">
+                        ت. 01220200747
+                    </p>
+                    <p class="text-xs md:text-sm text-gray-400">
+                        Tel. 01220200747
+                    </p>
+                </div>
+                <div class="pt-4 border-t border-gray-800">
+                    <p class="text-xs md:text-sm text-gray-400">
+                        جميع الحقوق محفوظة ©
+                    </p>
+                    <p class="text-xs md:text-sm text-gray-400">
+                        All Rights Reserved ©
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    // Shared configuration
+    let SUPABASE_URL = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.URL) || localStorage.getItem('supabaseUrl') || 'https://putgtsdgeyqyptamwpnx.supabase.co';
+    let SUPABASE_KEY = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.KEY) || localStorage.getItem('supabaseKey') || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1dGd0c2RnZXlxeXB0YW13cG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjczODMxMzAsImV4cCI6MjA4Mjk1OTEzMH0.bo30DP6UxtpHSvKTCwtaUmkJR8aT-BNEhyrW35IKsVE';
+    let PROJECT_REF = localStorage.getItem('projectRef') || 'putgtsdgeyqyptamwpnx';
+    let restaurantId = localStorage.getItem('restaurantId') || null;
+
+    if (PROJECT_REF && !SUPABASE_URL.includes(PROJECT_REF)) {
+        SUPABASE_URL = `https://${PROJECT_REF}.supabase.co`;
+    }
+
+    let supabaseClient = null;
+    try {
+        if (typeof window.__supabaseClient === 'undefined' && typeof supabase !== 'undefined') {
+            window.__supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+        supabaseClient = window.__supabaseClient || null;
+    } catch (e) {
+        console.warn('Supabase lib not available yet:', e);
+    }
+
+    let allProducts = [];
+    let allCategories = [];
+    let settings = null;
+    let selectedCategoryId = 'all';
+    let selectedSection = 'all';
+
+    const categoryIcons = {
+        'مشروبات': '🥤',
+        'أطعمة': '🍽️',
+        'حلويات': '🍰',
+        'مقبلات': '🥗',
+        'ساندوتشات': '🥪',
+        'بيتزا': '🍕',
+        'برجر': '🍔',
+        'دجاج': '🍗',
+        'لحوم': '🥩',
+        'أسماك': '🐟',
+        'معكرونة': '🍝',
+        'سلطات': '🥗',
+        'شوربات': '🍲',
+        'عصائر': '🧃',
+        'قهوة': '☕',
+        'شاي': '🍵',
+        'حلويات شرقية': '🧁',
+        'مخبوزات': '🍞',
+        'وجبات سريعة': '🍟',
+        'default': '🍽️'
+    };
+
+    function getCategoryIcon(categoryName) {
+        const name = categoryName?.toLowerCase() || '';
+        for (const [key, icon] of Object.entries(categoryIcons)) {
+            if (name.includes(key.toLowerCase())) {
+                return icon;
+            }
+        }
+        return categoryIcons.default;
+    }
+
+    const getEl = (id) => document.getElementById(id);
+    const setText = (id, value) => {
+        const el = getEl(id);
+        if (el) {
+            el.textContent = value;
+        }
+    };
+
+    function goBackToMenu() {
+        // Go back to menu.html
+        window.location.href = 'menu.html' + (restaurantId ? `?restaurant_id=${restaurantId}` : '');
+    }
+
+    // Image optimization (same as menu.html)
+    const imageCache = new Map();
+
+    function optimizeImageUrl(url, width = 400) {
+        if (!url) return '';
+        
+        const cacheKey = `${url}_${width}`;
+        if (imageCache.has(cacheKey)) {
+            return imageCache.get(cacheKey);
+        }
+        
+        try {
+            if (url.startsWith('data:')) {
+                imageCache.set(cacheKey, url);
+                return url;
+            }
+            
+            const encodedUrl = encodeURIComponent(url);
+            let optimizedUrl;
+            
+            if (width <= 300) {
+                optimizedUrl = `https://images.weserv.nl/?url=${encodedUrl}&w=${width}&h=${width}&fit=cover&output=webp&q=50&sharp=1`;
+            } else if (width <= 600) {
+                optimizedUrl = `https://images.weserv.nl/?url=${encodedUrl}&w=${width}&output=webp&q=60&sharp=1`;
+            } else {
+                optimizedUrl = `https://images.weserv.nl/?url=${encodedUrl}&w=${width}&output=webp&q=70&sharp=1`;
+            }
+            
+            const finalUrl = optimizedUrl + '#' + url;
+            imageCache.set(cacheKey, finalUrl);
+            return finalUrl;
+        } catch (e) {
+            console.warn('Error optimizing image URL:', e);
+            imageCache.set(cacheKey, url);
+            return url;
+        }
+    }
+
+    function handleImageErrorWithFallback(img, fallbackIcon = '🍽️') {
+        if (img.src.includes('images.weserv.nl/') && img.src.includes('#')) {
+            const originalUrl = img.src.split('#')[1];
+            if (originalUrl) {
+                img.src = originalUrl;
+                img.onerror = function() {
+                    handleImageError(img, fallbackIcon);
+                };
+                return;
+            }
+        }
+        
+        handleImageError(img, fallbackIcon);
+    }
+
+    function handleImageError(img, fallbackIcon = '🍽️') {
+        console.warn('Image failed to load:', img.src);
+        const parent = img.parentElement;
+        if (parent) {
+            img.style.display = 'none';
+            let fallback = parent.querySelector('.fallback-thumb, .category-icon');
+            if (fallback) {
+                fallback.style.display = 'flex';
+                fallback.textContent = fallbackIcon;
+            } else {
+                fallback = document.createElement('div');
+                fallback.className = 'fallback-thumb';
+                fallback.style.cssText = 'display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 2.5rem; background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));';
+                fallback.textContent = fallbackIcon;
+                parent.appendChild(fallback);
+            }
+        }
+    }
+
+    // Fetch API (same as menu.html)
+    async function fetchAPI(endpoint, options = {}) {
+        const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+        try {
+            const response = await fetch(url, {
+                method: options.method || 'GET',
+                signal: controller.signal,
+                ...options,
+                headers: {
+                    'apikey': SUPABASE_KEY,
+                    'Authorization': `Bearer ${SUPABASE_KEY}`,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=representation',
+                    ...options.headers
+                }
+            });
+
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+                if (response.status !== 404) {
+                    console.error(`API Error ${response.status}:`, response.statusText);
+                }
+                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+            }
+            const data = await response.json();
+            return Array.isArray(data) ? data : [data];
+        } catch (error) {
+            clearTimeout(timeoutId);
+            if (error.name !== 'AbortError') {
+                console.error('Fetch API Error:', error);
+            }
+            return [];
+        }
+    }
+
+    // Render products (same as menu.html)
+    function renderProducts() {
+        const container = document.getElementById('productsContainer');
+        const emptyState = document.getElementById('emptyState');
+
+        if (!container) {
+            return;
+        }
+
+        // Display single category products with their sections
+        const filtered = allProducts.filter(product => {
+            if (product.category_id !== selectedCategoryId) return false;
+            if (selectedSection === 'all') return true;
+            return product.section === selectedSection;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = '';
+            if (emptyState) {
+                emptyState.classList.remove('hidden');
+            }
+            return;
+        }
+
+        if (emptyState) {
+            emptyState.classList.add('hidden');
+        }
+
+        // Get category sections for proper grouping
+        const category = allCategories.find(cat => cat.id === selectedCategoryId);
+        let categorySections = [];
+        if (category && category.sections && Array.isArray(category.sections)) {
+            categorySections = category.sections.map(section => 
+                typeof section === 'string' ? section : section.name || section
+            );
+        }
+
+        // Group products by sections
+        const productsBySection = {};
+        filtered.forEach(product => {
+            const section = product.section || 'بدون قسم';
+            if (!productsBySection[section]) {
+                productsBySection[section] = [];
+            }
+            productsBySection[section].push(product);
+        });
+
+        // Display sections in the order defined in category, then other sections
+        const orderedSections = [...categorySections];
+        const otherSections = Object.keys(productsBySection).filter(
+            section => !categorySections.includes(section)
+        );
+        const allSections = [...orderedSections, ...otherSections];
+
+        // Build HTML string for better performance
+        let html = '';
+        let productIndex = 0;
+
+        allSections.forEach(section => {
+            if (productsBySection[section]) {
+                html += `
+    <div class="section-group mb-6">
+    <h3 class="section-title text-lg font-bold mb-3 px-2" style="color:var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 0.5rem;">
+    ${section}
+    </h3>
+    <div class="products-grid" style="background-color: var(--primary-color-light);">
+    `;
+                productsBySection[section].forEach(product => {
+                    html += renderProductCard(product, productIndex++);
+                });
+                html += `
+    </div>
+    </div>
+    `;
+            }
+        });
+
+        container.innerHTML = html;
+    }
+
+    function renderProductCard(product, index) {
+        const animationDelay = index * 60;
+        const imageUrl = product.image_url || '';
+        
+        // Load flavors and sizes from database
+        let flavors = [];
+        let sizesPrices = [];
+        
+        try {
+            if (product.flavors) {
+                if (typeof product.flavors === 'string') {
+                    try {
+                        flavors = JSON.parse(product.flavors);
+                    } catch (jsonError) {
+                        flavors = product.flavors.split(',').map(f => f.trim()).filter(f => f);
+                    }
+                } else {
+                    flavors = product.flavors;
+                }
+            }
+            if (product.sizes_prices) {
+                sizesPrices = typeof product.sizes_prices === 'string' ? JSON.parse(product.sizes_prices) : product.sizes_prices;
+            }
+        } catch (e) {
+            console.error('Error parsing sizes:', e);
+        }
+        
+        // Parse flavors
+        let flavorsHtml = '';
+        if (flavors && flavors.length > 0) {
+            const flavorText = flavors.join(' - ');
+            flavorsHtml = `<div style="margin: 8px 0; font-size: 0.85rem; color: #ddd;"><span style="color: #f97316; font-weight: 600;">النكهات:</span> ${flavorText}</div>`;
+        }
+        
+        // Parse sizes and prices
+        let sizePricesHtml = '';
+        if (sizesPrices && sizesPrices.length > 0) {
+            const sizeChips = sizesPrices.map(sp => {
+                let sizeColor = '#6b7280';
+                let sizeBg = '#374151';
+                let sizeIcon = '📏';
+                
+                const sizeUpper = sp.size.toUpperCase();
+                if (sizeUpper === 'S' || sizeUpper.includes('S') || sp.size.includes('صغير')) {
+                    sizeColor = '#10b981';
+                    sizeBg = '#065f46';
+                    sizeIcon = 'صغير';
+                } else if (sizeUpper === 'M' || sizeUpper.includes('M') || sp.size.includes('متوسط')) {
+                    sizeColor = '#f59e0b';
+                    sizeBg = '#78350f';
+                    sizeIcon = 'وسط';
+                } else if (sizeUpper === 'L' || sizeUpper.includes('L') || sp.size.includes('كبير')) {
+                    sizeColor = '#ef4444';
+                    sizeBg = '#7f1d1d';
+                    sizeIcon = 'كبير';
+                } else if (sizeUpper === 'XL' || sizeUpper.includes('XL') || sp.size.includes('كبير جدا')) {
+                    sizeColor = '#8b5cf6';
+                    sizeBg = '#4c1d95';
+                    sizeIcon = '💪';
+                }
+                
+                return `<span class="price-chip" style="display: inline-block; margin: 0 4px 4px 0; direction: ltr; color: ${sizeColor}; background: linear-gradient(135deg, ${sizeBg}, ${sizeBg}dd); border: 1px solid ${sizeColor}60; font-weight: 600; padding: 4px 8px; border-radius: 12px; font-size: 0.85rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: all 0.2s ease;">${sizeIcon} ${sp.size}: ${sp.price}${settings?.currency || 'ج.م'}</span>`;
+            }).join('');
+            sizePricesHtml = `<div style="margin: 8px 0; display: flex; flex-wrap: wrap;">${sizeChips}</div>`;
+        }
+        
+        // Parse add-ons (extras)
+        let addOns = [];
+        try {
+            if (product.add_ons) {
+                if (typeof product.add_ons === 'string') {
+                    addOns = JSON.parse(product.add_ons);
+                } else {
+                    addOns = product.add_ons;
+                }
+            }
+            if (!Array.isArray(addOns)) addOns = [];
+        } catch (e) {
+            console.error('Error parsing add_ons:', e);
+            addOns = [];
+        }
+
+        let addOnsHtml = '';
+        if (addOns && addOns.length > 0) {
+            const encoded = encodeURIComponent(JSON.stringify(addOns));
+            addOnsHtml = `<div style="margin:8px 0;"><button class="show-addons-btn" data-addons="${encoded}" onclick="openAddOnsModal(this)" style="background:linear-gradient(135deg, #3b82f6, #2563eb);border:none;color:white;padding:8px 10px;border-radius:8px;font-size:0.9rem;font-weight:600;cursor:pointer;box-shadow:0 2px 6px rgba(59,130,246,0.3);transition:all 0.2s ease;" onmouseover="this.style.boxShadow='0 4px 12px rgba(59,130,246,0.5)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='0 2px 6px rgba(59,130,246,0.3)';this.style.transform='translateY(0)'"> عرض الإضافات (${addOns.length})</button></div>`;
+        }
+        
+        return `
+            <article class="product-card cursor-pointer hover:bg-opacity-80 transition-all duration-200" data-product-id="${product.id}" style="animation-delay: ${animationDelay}ms;">
+                <div class="product-image-wrapper">
+                    ${imageUrl ? `
+                        <img src="${optimizeImageUrl(imageUrl, 400)}" alt="${product.name_ar}" class="product-image" loading="lazy" onerror="handleImageErrorWithFallback(this, '🍽️');" decoding="async" onload="this.classList.add('loaded');">
+                        <div class="fallback-thumb" style="display: none;">🍽️</div>
+                        ${settings?.logo_url ? `<img src="${settings.logo_url}" class="image-logo-overlay" alt="logo">` : ''}
+                    ` : `
+                        <div class="fallback-thumb">🍽️</div>
+                    `}
+                    ${product.is_featured ? '<span class="badge-featured">⭐ مميز</span>' : ''}
+                </div>
+                <div class="product-content">
+                    <div class="product-header">
+                        <h3 class="product-name">${product.name_ar}</h3>
+                        ${product.name_en ? `<p class="product-name-en">${product.name_en}</p>` : ''}
+                        ${product.description_ar ? `<p class="product-description" style="color: var(--secondary-color);">${product.description_ar}</p>` : ''}
+                    </div>
+                    <div class="product-footer" style="flex-direction: inherit;">
+                        ${flavorsHtml}
+                        ${sizePricesHtml}
+                        ${addOnsHtml}
+                        ${sizesPrices.length === 0 ? `<div class="price-chip" style="display: inline-block; margin-top: 8px;">
+                            ${product.price} <span class="currency">${settings?.currency || 'ج.م'}</span>
+                        </div>` : ''}
+                    </div>
+                </div>
+            </article>
+        `;
+    }
+
+    function filterBySection(section) {
+        selectedSection = section;
+        renderProducts();
+        updateSectionFilterUI();
+    }
+
+    function renderSectionFilters() {
+        const container = document.getElementById('sectionFiltersContainer');
+        const filtersContainer = document.getElementById('sectionFilters');
+        if (!container || !filtersContainer) return;
+
+        // Get sections from the selected category
+        const category = allCategories.find(cat => cat.id === selectedCategoryId);
+        let sections = [];
+
+        if (category && category.sections && Array.isArray(category.sections)) {
+            sections = category.sections;
+        }
+
+        if (sections.length === 0) {
+            container.classList.add('hidden');
+            return;
+        }
+
+        container.classList.remove('hidden');
+
+        let html = `
+    <button onclick="filterBySection('all')" class="section-filter-btn ${selectedSection === 'all' ? 'active' : ''} px-3 py-1 rounded-full text-sm font-medium transition-all" data-section="all">
+    الكل
+    </button>`;
+
+        sections.forEach(section => {
+            const sectionName = typeof section === 'string' ? section : section.name || section;
+            html += `
+    <button onclick="filterBySection('${sectionName}')" class="section-filter-btn ${selectedSection === sectionName ? 'active' : ''} px-3 py-1 rounded-full text-sm font-medium transition-all" data-section="${sectionName}">
+    ${sectionName}
+    </button>`;
+        });
+
+        filtersContainer.innerHTML = html;
+    }
+
+    function updateSectionFilterUI() {
+        const buttons = document.querySelectorAll('.section-filter-btn');
+        buttons.forEach(btn => {
+            if (btn.dataset.section === selectedSection) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+    }
+
+    // Load data from category ID passed via URL or localStorage
+    async function loadData() {
+        const loadingEl = getEl('loadingScreen');
+        try {
+            // Get category ID from URL parameters
+            const params = new URLSearchParams(window.location.search);
+            selectedCategoryId = params.get('category') || 'all';
+
+            if (!restaurantId) {
+                if (loadingEl) {
+                    loadingEl.innerHTML = `
+                        <div class="text-center text-white px-4">
+                            <p class="text-xl font-semibold mb-2">❌ لم يتم تحديد المطعم</p>
+                            <button onclick="window.location.href='menu.html'" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                                العودة للقائمة
+                            </button>
+                        </div>
+                    `;
+                }
+                return;
+            }
+            
+            // Parallel data loading
+            const [settingsData, categoriesData, productsData] = await Promise.all([
+                fetchAPI(`restaurant_settings?restaurant_id=eq.${restaurantId}`),
+                fetchAPI(`categories?restaurant_id=eq.${restaurantId}&is_active=eq.true&order=display_order.asc`),
+                fetchAPI(`products?restaurant_id=eq.${restaurantId}&is_available=eq.true&order=display_order.asc`)
+            ]);
+            
+            // Process settings
+            if (settingsData.length > 0) {
+                settings = settingsData[0];
+                const primaryColor = settings.primary_color || '#D97706';
+                document.documentElement.style.setProperty('--primary-color', primaryColor);
+            }
+
+            // Process categories and products
+            allCategories = categoriesData || [];
+            allProducts = productsData || [];
+            window.allProducts = allProducts;
+            
+            // Update title and render
+            const category = allCategories.find(cat => cat.id === selectedCategoryId);
+            document.getElementById('selectedCategoryTitle').textContent = category?.name_ar || 'جميع المنتجات';
+            
+            renderProducts();
+            renderSectionFilters();
+
+            if (typeof window.initOrderEnhancements === 'function') {
+                window.initOrderEnhancements();
+            }
+            
+            if (loadingEl) {
+                loadingEl.style.display = 'none';
+                loadingEl.classList.add('hidden');
+            }
+
+        } catch (error) {
+            console.error('Error loading data:', error);
+            const container = getEl('productsContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <p class="text-red-400 text-xl font-semibold mb-3">❌ خطأ في تحميل البيانات</p>
+                        <button onclick="location.reload()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            🔄 إعادة المحاولة
+                        </button>
+                    </div>
+                `;
+            }
+            
+            if (loadingEl) {
+                loadingEl.style.display = 'none';
+                loadingEl.classList.add('hidden');
+            }
+        }
+    }
+
+    // Initialize when DOM is loaded
+    window.addEventListener('DOMContentLoaded', async () => {
+        const params = new URLSearchParams(window.location.search);
+        const urlRestaurantId = params.get('restaurant_id');
+        if (urlRestaurantId) {
+            restaurantId = urlRestaurantId;
+            localStorage.setItem('restaurantId', restaurantId);
+        }
+        
+        if (!restaurantId) {
+            document.getElementById('loadingScreen').innerHTML = `
+                <div class="text-center text-white px-4">
+                    <p class="text-xl font-semibold mb-2">لم يتم تحديد المطعم</p>
+                    <button onclick="window.location.href='menu.html'" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                        العودة للقائمة
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        await loadData();
+    });
+
+    // Include external scripts
+
+    // شامل الدوال المطلوبة للطلبات والكابتن من menu.html
+
+    // دالة استدعاء الكابتن - فتح المودال
+    function callCaptain() {
+        const restaurantId = new URLSearchParams(window.location.search).get('restaurant_id') || 
+                            localStorage.getItem('restaurantId');
+        const tableNumber = new URLSearchParams(window.location.search).get('table') || 
+                        localStorage.getItem('tableNumber') || '1';
+        
+        if (!restaurantId) {
+            showSuccessMessage('خطأ: لم يتم تحديد المطعم', 'error');
+            return;
+        }
+        
+        // عرض رقم الطاولة في المودال
+        document.getElementById('captainModalTable').textContent = tableNumber;
+        
+        // فتح المودال
+        const modal = document.getElementById('captainModal');
+        modal.classList.remove('hidden');
+        
+        // التركيز على أول خيار
+        setTimeout(() => {
+            const firstRadio = modal.querySelector('input[type="radio"]');
+            if (firstRadio) firstRadio.focus();
+        }, 100);
+    }
+
+    function openCaptainModal() {
+        callCaptain();
+    }
+
+    function closeCaptainModal() {
+        const modal = document.getElementById('captainModal');
+        
+        modal.style.animation = 'modalFadeOut 0.3s ease-out';
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.style.animation = '';
+            
+            document.querySelector('input[name="requestType"][value="service"]').checked = true;
+            document.getElementById('captainNotes').value = '';
+        }, 300);
+    }
+
+    function closeCaptainModalOnBackdrop(event) {
+        if (event.target === event.currentTarget) {
+            closeCaptainModal();
+        }
+    }
+
+    async function submitCaptainRequest() {
+        const tableNumber = new URLSearchParams(window.location.search).get('table') || 
+                        localStorage.getItem('tableNumber') || '1';
+        
+        const requestType = document.querySelector('input[name="requestType"]:checked').value;
+        const notes = document.getElementById('captainNotes').value.trim();
+        
+        const submitButton = document.getElementById('submitCaptainBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const submitLoader = document.getElementById('submitLoader');
+        
+        submitButton.disabled = true;
+        submitBtnText.textContent = 'جاري الإرسال...';
+        submitLoader.classList.remove('hidden');
+        
+        try {
+            const restaurantId = new URLSearchParams(window.location.search).get('restaurant_id') || 
+                                localStorage.getItem('restaurantId');
+            
+            if (!restaurantId) {
+                throw new Error('معرّف المطعم مطلوب');
+            }
+            
+            let requestText = getRequestTypeText(requestType);
+            
+            if (notes) {
+                requestText += ' - ' + notes;
+            }
+            
+            const requestData = {
+                table_number: String(parseInt(tableNumber)),
+                request_type: requestType,
+                description: requestText,
+                status: 'pending',
+                priority: requestType === 'complaint' ? 'high' : 'normal',
+                customer_name: null,
+                created_at: new Date().toISOString()
+            };
+            
+            console.log('إرسال طلب الكابتن:', requestData);
+            
+            let response = null;
+            if (typeof db !== 'undefined' && db.createCaptainRequest) {
+                response = await db.createCaptainRequest(requestData);
+            } else if (typeof api !== 'undefined') {
+                requestData.restaurant_id = restaurantId;
+                response = await api.post('captain_requests', requestData);
+            } else {
+                throw new Error('لم يتم تحضير متغيرات الوصول للبيانات');
+            }
+            
+            console.log('✅ Response من API:', response);
+            
+            if (response) {
+                const requestId = response.id || response[0]?.id || Math.floor(Math.random() * 10000);
+                console.log('✅ تم إرسال الطلب بنجاح، الـ ID:', requestId);
+                showCaptainConfirmation(requestId, tableNumber, requestText);
+                closeCaptainModal();
+            } else {
+                throw new Error('فشل في إرسال الطلب');
+            }
+        } catch (error) {
+            console.error('خطأ في إرسال طلب الكابتن:', error);
+            showSuccessMessage('❌ فشل في إرسال الطلب: ' + error.message, 'error');
+        } finally {
+            submitButton.disabled = false;
+            submitBtnText.textContent = '✓ إرسال الطلب';
+            submitLoader.classList.add('hidden');
+        }
+    }
+
+    function getRequestTypeText(type) {
+        const types = {
+            service: 'طلب خدمة عامة',
+            bill: 'طلب الفاتورة',
+            cleaning: 'تنظيف الطاولة',
+            complaint: 'شكوى أو مشكلة'
+        };
+        return types[type] || 'طلب خدمة';
+    }
+
+    function showCaptainConfirmation(requestId, tableNumber, requestType) {
+        document.getElementById('requestNumber').textContent = `#${requestId}`;
+        document.getElementById('confirmationTableNumber').textContent = tableNumber;
+        document.getElementById('confirmationRequestType').textContent = requestType;
+        
+        const modal = document.getElementById('captainConfirmationModal');
+        modal.classList.remove('hidden');
+        
+        setTimeout(() => {
+            closeCaptainConfirmation();
+        }, 5000);
+    }
+
+    function closeCaptainConfirmation() {
+        const modal = document.getElementById('captainConfirmationModal');
+        modal.classList.add('hidden');
+    }
+
+    function showSuccessMessage(message, type = 'success') {
+        const messageEl = document.createElement('div');
+        
+        const isError = type === 'error';
+        const backgroundColor = isError ? 
+            'linear-gradient(135deg, #ef4444, #dc2626)' : 
+            'linear-gradient(135deg, #10b981, #059669)';
+        const boxShadow = isError ? 
+            '0 4px 12px rgba(239,68,68,0.3)' : 
+            '0 4px 12px rgba(16,185,129,0.3)';
+        
+        messageEl.style.cssText = `
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: ${backgroundColor};
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            box-shadow: ${boxShadow};
+            z-index: 10000;
+            animation: slideDown 0.3s ease-out;
+            max-width: 90%;
+            text-align: center;
+        `;
+        messageEl.textContent = message;
+        
+        if (!document.getElementById('successMessageStyles')) {
+            const styles = document.createElement('style');
+            styles.id = 'successMessageStyles';
+            styles.textContent = `
+                @keyframes slideDown {
+                    from { transform: translateX(-50%) translateY(-20px); opacity: 0; }
+                    to { transform: translateX(-50%) translateY(0); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(styles);
+        }
+        
+        document.body.appendChild(messageEl);
+        
+        setTimeout(() => {
+            messageEl.style.animation = 'slideDown 0.3s ease-out reverse';
+            setTimeout(() => {
+                if (messageEl.parentNode) {
+                    messageEl.parentNode.removeChild(messageEl);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // دالة معالجة مفتاح ESC
+    function handleCaptainModalKeydown(event) {
+        if (event.key === 'Escape') {
+            const captainModal = document.getElementById('captainModal');
+            const tableModal = document.getElementById('tableSelectionModal');
+            
+            if (!captainModal.classList.contains('hidden')) {
+                closeCaptainModal();
+            } else if (!tableModal.classList.contains('hidden')) {
+                const storedTable = localStorage.getItem('tableNumber');
+                if (storedTable) {
+                    closeTableSelectionModal();
+                }
+            }
+        }
+    }
+
+    // دوال اختيار الطاولة
+    function checkTableSelection() {
+        const urlTable = new URLSearchParams(window.location.search).get('table');
+        const storedTable = localStorage.getItem('tableNumber');
+        const sessionId = localStorage.getItem('customerSessionId');
+        
+        if (urlTable) {
+            localStorage.setItem('tableNumber', urlTable);
+            localStorage.setItem('customerSessionId', generateSessionId());
+            showTableBadge(urlTable);
+            return;
+        }
+        
+        if (!storedTable || !sessionId || isSessionExpired()) {
+            setTimeout(() => {
+                showTableSelectionModal();
+            }, 1000);
+        } else {
+            showTableBadge(storedTable);
+        }
+    }
+
+    function showTableSelectionModal() {
+        const modal = document.getElementById('tableSelectionModal');
+        if (!modal) {
+            console.error('Table selection modal not found');
+            return;
+        }
+        
+        generateQuickTableButtons();
+        modal.classList.remove('hidden');
+        
+        setTimeout(() => {
+            const firstTableBtn = modal.querySelector('.table-btn');
+            if (firstTableBtn) firstTableBtn.focus();
+        }, 100);
+    }
+
+    function generateQuickTableButtons() {
+        const container = document.getElementById('quickTableSelection');
+        const maxTables = 18;
+        
+        container.innerHTML = '';
+        
+        for (let i = 1; i <= maxTables; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'table-btn';
+            btn.innerHTML = `<span>${i}</span>`;
+            btn.dataset.tableNumber = i;
+            btn.onclick = () => selectTable(i);
+            
+            container.appendChild(btn);
+        }
+    }
+
+    function selectTable(tableNumber) {
+        document.querySelectorAll('.table-btn').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+        
+        const selectedBtn = document.querySelector(`[data-table-number="${tableNumber}"]`) || 
+                            document.querySelector(`.table-btn[onclick*="${tableNumber}"]`);
+        if (selectedBtn) {
+            selectedBtn.classList.add('selected');
+        } else {
+            const allBtns = document.querySelectorAll('.table-btn');
+            for (let btn of allBtns) {
+                if (btn.dataset.tableNumber == tableNumber) {
+                    btn.classList.add('selected');
+                    break;
+                }
+            }
+        }
+        
+        const manualInput = document.getElementById('manualTableInput');
+        if (manualInput) {
+            manualInput.value = tableNumber;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const manualInput = document.getElementById('manualTableInput');
+        if (manualInput) {
+            manualInput.addEventListener('input', function() {
+                const value = parseInt(this.value);
+                
+                document.querySelectorAll('.table-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+                
+                if (value >= 1 && value <= 18) {
+                    const matchingBtn = document.querySelector(`[data-table-number="${value}"]`);
+                    if (matchingBtn) {
+                        matchingBtn.classList.add('selected');
+                    }
+                }
+            });
+        }
+    });
+
+    function confirmTableSelection() {
+        try {
+            const manualInputEl = document.getElementById('manualTableInput');
+            const selectedBtn = document.querySelector('.table-btn.selected');
+            const customerNameEl = document.getElementById('customerName');
+            const customerPhoneEl = document.getElementById('customerPhone');
+            
+            if (!manualInputEl || !customerNameEl || !customerPhoneEl) {
+                showSuccessMessage('⚠️ عذراً، لم يتم تحميل نموذج الطاولة بشكل صحيح', 'error');
+                console.error('Missing input elements for table selection');
+                return;
+            }
+            
+            const manualInput = manualInputEl.value.trim();
+            const customerName = customerNameEl.value.trim();
+            const customerPhone = customerPhoneEl.value.trim();
+            
+            let tableNumber = manualInput || (selectedBtn ? selectedBtn.dataset.tableNumber : null);
+            
+            if (!tableNumber || tableNumber < 1) {
+                showSuccessMessage('⚠️ يرجى اختيار رقم طاولة صحيح', 'error');
+                return;
+            }
+            
+            const sessionData = {
+                tableNumber: parseInt(tableNumber),
+                customerName: customerName || null,
+                customerPhone: customerPhone || null,
+                sessionId: generateSessionId(),
+                timestamp: new Date().toISOString(),
+                expiresAt: new Date(Date.now() + (24 * 60 * 60 * 1000)).toISOString()
+            };
+            
+            localStorage.setItem('tableNumber', tableNumber);
+            localStorage.setItem('customerName', customerName);
+            localStorage.setItem('customerPhone', customerPhone);
+            localStorage.setItem('customerSessionId', sessionData.sessionId);
+            localStorage.setItem('sessionExpiresAt', sessionData.expiresAt);
+            
+            closeTableSelectionModal();
+            
+            showSuccessMessage(`✅ تم تحديد الطاولة رقم ${tableNumber} بنجاح!`);
+            
+            updateTableDisplays(tableNumber);
+            
+            showTableBadge(tableNumber);
+        } catch (error) {
+            console.error('Error in confirmTableSelection:', error);
+            showSuccessMessage('⚠️ حدث خطأ في تحديد الطاولة', 'error');
+        }
+    }
+
+    function skipTableSelection() {
+        const defaultTable = 1;
+        const sessionData = {
+            tableNumber: defaultTable,
+            sessionId: generateSessionId(),
+            timestamp: new Date().toISOString(),
+            expiresAt: new Date(Date.now() + (24 * 60 * 60 * 1000)).toISOString()
+        };
+        
+        localStorage.setItem('tableNumber', defaultTable);
+        localStorage.setItem('customerSessionId', sessionData.sessionId);
+        localStorage.setItem('sessionExpiresAt', sessionData.expiresAt);
+        
+        closeTableSelectionModal();
+        updateTableDisplays(defaultTable);
+        showTableBadge(defaultTable);
+    }
+
+    function closeTableSelectionModal() {
+        const modal = document.getElementById('tableSelectionModal');
+        modal.style.animation = 'modalFadeOut 0.3s ease-out';
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            modal.style.animation = '';
+        }, 300);
+    }
+
+    function generateSessionId() {
+        return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    }
+
+    function isSessionExpired() {
+        const expiresAt = localStorage.getItem('sessionExpiresAt');
+        if (!expiresAt) return true;
+        
+        return new Date() > new Date(expiresAt);
+    }
+
+    function updateTableDisplays(tableNumber) {
+        const tableDisplays = document.querySelectorAll('[data-table-display]');
+        tableDisplays.forEach(display => {
+            display.textContent = tableNumber;
+        });
+        
+        const captainTableDisplay = document.getElementById('captainModalTable');
+        if (captainTableDisplay) {
+            captainTableDisplay.textContent = tableNumber;
+        }
+    }
+
+    function getCurrentCustomerData() {
+        return {
+            tableNumber: localStorage.getItem('tableNumber') || '1',
+            customerName: localStorage.getItem('customerName') || null,
+            customerPhone: localStorage.getItem('customerPhone') || null,
+            sessionId: localStorage.getItem('customerSessionId') || null
+        };
+    }
+
+    function showTableBadge(tableNumber) {
+        const existingBadge = document.getElementById('tableBadge');
+        if (existingBadge) {
+            existingBadge.remove();
+        }
+        
+        const badge = document.createElement('div');
+        badge.id = 'tableBadge';
+        badge.className = 'fixed top-4 left-4 bg-amber-500 text-white px-3 py-2 rounded-lg shadow-md z-40 flex items-center space-x-2 space-x-reverse';
+        
+        badge.innerHTML = `
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="font-medium text-sm">طاولة ${tableNumber}</span>
+        `;
+        
+        badge.style.animation = 'slideInFromLeft 0.5s ease-out';
+        
+        document.body.appendChild(badge);
+        
+        if (!document.getElementById('tableBadgeStyles')) {
+            const styles = document.createElement('style');
+            styles.id = 'tableBadgeStyles';
+            styles.textContent = `
+                @keyframes slideInFromLeft {
+                    from { 
+                        transform: translateX(-100px); 
+                        opacity: 0; 
+                    }
+                    to { 
+                        transform: translateX(0); 
+                        opacity: 1; 
+                    }
+                }
+                
+                #tableBadge {
+                    transition: all 0.2s ease;
+                    cursor: pointer;
+                    font-size: 14px;
+                }
+                
+                #tableBadge:hover {
+                    background-color: #f59e0b;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+                }
+                
+                @media (max-width: 768px) {
+                    #tableBadge {
+                        top: 16px;
+                        left: 16px;
+                        font-size: 12px;
+                        padding: 6px 8px;
+                    }
+                    
+                    #tableBadge .w-4 {
+                        width: 0.875rem;
+                        height: 0.875rem;
+                    }
+                }
+            `;
+            document.head.appendChild(styles);
+        }
+        
+        badge.onclick = () => {
+            if (confirm('هل تريد تغيير رقم الطاولة؟')) {
+                showTableSelectionModal();
+            }
+        };
+    }
+
+
+    // Initialize when DOM is loaded
+    window.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('keydown', handleCaptainModalKeydown);
+        
+        checkTableSelection();
+    });
+    </script>
+
+    <!-- Table Selection Modal -->
+    <div id="tableSelectionModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl p-6 w-1/2 max-w-2xl mx-4 shadow-xl">
+            <div class="flex items-center mb-6">
+                <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center mr-3">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-gray-800">اختر رقم الطاولة</h2>
+                    <p class="text-sm text-gray-600">اضغط على رقم طاولتك</p>
+                </div>
+            </div>
+
+            <div class="mb-6">            
+                <div class="grid grid-cols-6 gap-3 mb-4 p-4 rounded-lg" id="quickTableSelection">
+                </div>
+                
+                <div class="border-t pt-4 mb-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">رقم آخر:</span>
+                        <input type="number" 
+                            id="manualTableInput" 
+                            class="w-20 p-2 border border-gray-300 rounded-md text-center text-sm focus:outline-none focus:border-amber-500" 
+                            placeholder="00"
+                            min="1" 
+                            max="999">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-sm text-gray-600 block mb-2">الاسم (اختياري)</label>
+                    <input type="text" 
+                        id="customerName" 
+                        class="w-full p-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-amber-500" 
+                        placeholder="اسمك">
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-sm text-gray-600 block mb-2">رقم الهاتف (اختياري)</label>
+                    <input type="tel" 
+                        id="customerPhone" 
+                        class="w-full p-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:border-amber-500" 
+                        placeholder="رقم الهاتف">
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="confirmTableSelection()" 
+                        id="confirmTableBtn"
+                        class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-200">
+                    تأكيد الاختيار
+                </button>
+                <button onclick="skipTableSelection()" 
+                        class="px-4 py-3 text-gray-500 hover:text-gray-700 text-sm">
+                    تخطي
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Captain Request Modal -->
+    <div id="captainModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" onclick="closeCaptainModalOnBackdrop(event)">
+        <div class="bg-white rounded-2xl p-4 sm:p-6 md:p-8 w-11/12 sm:w-4/5 md:w-3/5 lg:w-1/2 max-w-md sm:max-w-lg md:max-w-2xl mx-4 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center mb-4 sm:mb-6">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-amber-500 rounded-lg flex items-center justify-center mr-2 sm:mr-3">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                        <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-gray-800">استدعاء الكابتن</h2>
+                    <p class="text-xs sm:text-sm text-gray-600">اطلب المساعدة والخدمة</p>
+                </div>
+            </div>
+
+            <div class="mb-4 sm:mb-6">
+                <label class="block text-xs sm:text-sm text-gray-600 font-medium mb-2 sm:mb-3">نوع الطلب</label>
+                <div class="space-y-2">
+                    <label class="flex items-center p-2 sm:p-3 border border-gray-300 rounded-lg hover:bg-amber-50 transition-colors cursor-pointer">
+                        <input type="radio" name="requestType" value="service" class="text-amber-500 focus:ring-amber-500" checked>
+                        <div class="mr-2 sm:mr-3">
+                            <div class="font-medium text-gray-800 text-sm sm:text-base">طلب خدمة عامة</div>
+                            <div class="text-xs sm:text-sm text-gray-600">مساعدة أو استفسار</div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-2 sm:p-3 border border-gray-300 rounded-lg hover:bg-amber-50 transition-colors cursor-pointer">
+                        <input type="radio" name="requestType" value="bill" class="text-amber-500 focus:ring-amber-500">
+                        <div class="mr-2 sm:mr-3">
+                            <div class="font-medium text-gray-800 text-sm sm:text-base">طلب الفاتورة</div>
+                            <div class="text-xs sm:text-sm text-gray-600">الحساب النهائي</div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-2 sm:p-3 border border-gray-300 rounded-lg hover:bg-amber-50 transition-colors cursor-pointer">
+                        <input type="radio" name="requestType" value="cleaning" class="text-amber-500 focus:ring-amber-500">
+                        <div class="mr-2 sm:mr-3">
+                            <div class="font-medium text-gray-800 text-sm sm:text-base">تنظيف الطاولة</div>
+                            <div class="text-xs sm:text-sm text-gray-600">طلب تنظيف</div>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-center p-2 sm:p-3 border border-gray-300 rounded-lg hover:bg-amber-50 transition-colors cursor-pointer">
+                        <input type="radio" name="requestType" value="complaint" class="text-amber-500 focus:ring-amber-500">
+                        <div class="mr-2 sm:mr-3">
+                            <div class="font-medium text-gray-800 text-sm sm:text-base">شكوى أو مشكلة</div>
+                            <div class="text-xs sm:text-sm text-gray-600">تقديم شكوى</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-4 sm:mb-6">
+                <label class="text-xs sm:text-sm text-gray-600 block mb-2">ملاحظات (اختياري)</label>
+                <textarea id="captainNotes" 
+                        class="w-full p-2 sm:p-3 border border-gray-300 rounded-md text-gray-800 placeholder-gray-500 focus:outline-none focus:border-amber-500 resize-none text-xs sm:text-sm" 
+                        rows="2" 
+                        placeholder="اكتب أي تفاصيل إضافية هنا..."></textarea>
+            </div>
+
+            <div class="mb-4 sm:mb-6 p-2 sm:p-3 bg-amber-50 rounded-lg border border-amber-200">
+                <div class="flex justify-between items-center text-xs sm:text-sm">
+                    <span class="text-gray-600">رقم الطاولة:</span>
+                    <span class="text-gray-800 font-medium" id="captainModalTable">-</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 mt-6">
+                <button onclick="submitCaptainRequest()" 
+                        id="submitCaptainBtn"
+                        class="w-full sm:flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-4 px-6 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center shadow-lg hover:shadow-xl transform hover:scale-105 text-lg">
+                    <svg class="w-4 h-4 mr-2 hidden animate-spin" id="submitLoader" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4V2m0 2v2m0-2a8 8 0 100 16 8 8 0 000-16z"/>
+                    </svg>
+                    <span id="submitBtnText" class="font-bold text-white">✅ تأكيد الطلب</span>
+                </button>
+                <button onclick="closeCaptainModal()" 
+                        class="w-full sm:w-auto px-6 py-3 text-gray-500 hover:text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Captain Confirmation Modal -->
+    <div id="captainConfirmationModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-6 w-11/12 sm:w-96 max-w-md mx-4 shadow-2xl text-center">
+            <div class="mb-6 relative">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 success-circle">
+                    <svg class="w-10 h-10 text-green-600 success-check" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-800 mb-2">تم إرسال الطلب بنجاح!</h2>
+                <p class="text-sm text-gray-600">سيصل الكابتن إليك في أقرب وقت</p>
+            </div>
+
+            <div class="bg-gray-50 rounded-lg p-4 mb-6 text-right">
+                <div class="flex justify-between items-center text-sm mb-2">
+                    <span class="text-gray-600">رقم الطلب:</span>
+                    <span class="font-medium text-gray-800" id="requestNumber">#12345</span>
+                </div>
+                <div class="flex justify-between items-center text-sm mb-2">
+                    <span class="text-gray-600">رقم الطاولة:</span>
+                    <span class="font-medium text-gray-800" id="confirmationTableNumber">-</span>
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-600">نوع الطلب:</span>
+                    <span class="font-medium text-gray-800" id="confirmationRequestType">-</span>
+                </div>
+            </div>
+
+            <button onclick="closeCaptainConfirmation()" 
+                    class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors duration-200">
+                حسناً
+            </button>
+        </div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي/النهاري">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">ليلي</span>
+    </button>
+
+    <!-- Floating Captain Button -->
+    <button id="captainFab" onclick="callCaptain();" title="استدعاء الكابتن">
+        🔔
+    </button>
+
+    <!-- Add-Ons Modal -->
+    <div id="addOnsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden" onclick="closeAddOnsModalOnBackdrop(event)" style="animation: fadeIn 0.3s ease-out;">
+        <div class="bg-white rounded-2xl p-6 w-11/12 max-w-md mx-4 shadow-2xl" onclick="event.stopPropagation()" style="animation: slideUp 0.3s ease-out; background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold" style="color: #1e3a8a;"> الإضافات المتاحة</h3>
+                <button onclick="closeAddOnsModal()" style="background:transparent;border:none;font-size:24px;color:#3b82f6;cursor:pointer;transition:0.2s;">✕</button>
+            </div>
+            <div id="addOnsList" style="max-height:60vh;overflow:auto;padding-right:4px;padding-left:4px;"></div>
+            <div class="mt-5 text-right">
+                <button onclick="closeAddOnsModal()" style="background:linear-gradient(135deg, #3b82f6, #2563eb);color:white;border:none;padding:10px 20px;border-radius:8px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(59,130,246,0.3);transition:all 0.2s;" onmouseover="this.style.boxShadow='0 4px 16px rgba(59,130,246,0.5)';this.style.transform='translateY(-1px)'" onmouseout="this.style.boxShadow='0 2px 8px rgba(59,130,246,0.3)';this.style.transform='translateY(0)'">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function openAddOnsModal(btn) {
+        try {
+            const data = btn.dataset.addons || '';
+            const decoded = data ? JSON.parse(decodeURIComponent(data)) : [];
+            const listEl = document.getElementById('addOnsList');
+            if (!listEl) return;
+            if (!Array.isArray(decoded) || decoded.length === 0) {
+                listEl.innerHTML = '<div class="text-sm text-gray-600">لا توجد إضافات</div>';
+            } else {
+                listEl.innerHTML = decoded.map((a, idx) => {
+                    const name = a.name || a.title || '';
+                    const price = (a.price !== undefined && a.price !== null && a.price !== '') ? `${a.price}${(window.settings && window.settings.currency) || 'ج.م'}` : '';
+                    return `<div style="padding:12px 8px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;background:${idx % 2 === 0 ? '#ffffff' : '#f8faff'};"><div style="font-weight:700;color:#1e40af;font-size:0.95rem;">${name}</div><div style="color:#3b82f6;font-weight:600;font-size:0.9rem;">${price}</div></div>`;
+                }).join('');
+            }
+            const modal = document.getElementById('addOnsModal');
+            modal.classList.remove('hidden');
+        } catch (e) {
+            console.error('openAddOnsModal error', e);
+        }
+    }
+
+    function closeAddOnsModal() {
+        const modal = document.getElementById('addOnsModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+    }
+
+    function closeAddOnsModalOnBackdrop(event) {
+        if (event.target === event.currentTarget) closeAddOnsModal();
+    }
+    </script>
+
+    <script>
+    // Theme Management
+    function initTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        setTheme(savedTheme);
+    }
+
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        setTheme(newTheme);
+        localStorage.setItem('theme', newTheme);
+    }
+
+    function setTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        
+        if (theme === 'dark') {
+            themeIcon.textContent = '☀️';
+            themeText.textContent = 'نهاري';
+        } else {
+            themeIcon.textContent = '🌙';
+            themeText.textContent = 'ليلي';
+        }
+    }
+
+    // Initialize theme on page load
+    document.addEventListener('DOMContentLoaded', initTheme);
+    </script>
+
+    </body>
+    </html>

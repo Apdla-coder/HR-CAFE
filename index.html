@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - VORO-QR </title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+    
+    <!-- Web App Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f97316">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Voro QR">
+    <meta name="msapplication-TileColor" content="#f97316">
+    <!-- Performance Optimization -->
+    <script src="performance-optimizations.js"></script>
+    <script src="config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            direction: rtl;
+            text-align: right;
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 450px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #ea580c 0%, #d97706 100%);
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .login-body {
+            padding: 2.5rem 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #9ca3af;
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .toggle-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #9ca3af;
+            font-size: 1.2rem;
+        }
+
+        .password-toggle input {
+            padding-left: 3.5rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(249, 115, 22, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            position: relative;
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .toggle-form {
+            text-align: center;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .toggle-form a {
+            color: #f97316;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .toggle-form a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid #dc2626;
+            font-size: 0.9rem;
+        }
+
+        .error-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid #16a34a;
+            font-size: 0.9rem;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .demo-credentials {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #78350f;
+        }
+
+        .demo-credentials p {
+            margin: 0.25rem 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 1rem;
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .register-link a {
+            color: #f97316;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo">🍽️</div>
+                <h1>VORO-QR</h1>
+                <p>smart-menu</p>
+            </div>
+
+            <!-- Body -->
+            <div class="login-body">
+                <!-- Messages -->
+                <div id="errorMessage" class="error-message"></div>
+                <div id="successMessage" class="success-message"></div>
+
+                <!-- Login Form -->
+                <!-- PWA Install Button -->
+                <div id="installContainer" class="text-center mb-4">
+                    <button id="installBtn" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 px-4 rounded-lg font-semibold mb-3 transition-all hover:from-green-600 hover:to-green-700 shadow-lg animate-bounce opacity-50" disabled>
+                        📱 حمّل التطبيق على جهازك الآن
+                    </button>
+                    <p class="text-sm text-gray-600 mb-3">للحصول على تجربة أفضل وإشعارات فورية</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label for="loginEmail">البريد الإلكتروني</label>
+                        <input 
+                            type="email" 
+                            id="loginEmail" 
+                            placeholder="أدخل بريدك الإلكتروني"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">كلمة المرور</label>
+                        <div class="password-toggle">
+                            <input 
+                                type="password" 
+                                id="loginPassword" 
+                                placeholder="أدخل كلمة المرور"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <span class="toggle-icon" onclick="togglePassword('loginPassword')">👁️</span>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="rememberMe">
+                        <label for="rememberMe">تذكرني</label>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="loginBtn">
+                        تسجيل الدخول
+                    </button>
+                </form>
+
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="bg-gray-900 text-white text-center py-0" style="margin-top: 0;">
+                <div class="max-w-4xl mx-auto px-4">
+                    <p class="mb-2 text-sm">تم التطوير بواسطة شركة العبد للبرمجيات</p>
+                    <p class="mb-2 text-sm">Developed by Al-Abd Software Company</p>
+                    <p class="mb-2 text-sm">م. عبدالله هاني</p>
+                    <p class="mb-2 text-sm">Eng. Abdullah Hani</p>
+                    <p class="mb-2 text-sm">ت. 01220200747</p>
+                    <p class="mb-3 text-sm">Tel. 01220200747</p>
+                    <p class="text-xs border-t border-gray-700 pt-3">جميع الحقوق محفوظة © | All Rights Reserved ©</p>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Initialize config and database -->
+    <script src="database.js"></script>
+
+<script>
+    // Initialize Supabase config inputs - مع التحقق من وجود العناصر
+    document.addEventListener('DOMContentLoaded', () => {
+        // Check if user is already logged in
+        checkExistingSession();
+        
+        const supabaseUrlEl = document.getElementById('supabaseUrl');
+        const supabaseKeyEl = document.getElementById('supabaseKey');
+        
+        if (supabaseUrlEl) {
+            supabaseUrlEl.value = localStorage.getItem('supabaseUrl') || window.SUPABASE_CONFIG.URL;
+        }
+        if (supabaseKeyEl) {
+            supabaseKeyEl.value = localStorage.getItem('supabaseKey') || '';
+        }
+    });
+
+    // Check for existing valid session
+    function checkExistingSession() {
+        const isLoggedIn = localStorage.getItem('isLoggedIn');
+        const sessionExpiry = localStorage.getItem('sessionExpiry');
+        const userRole = localStorage.getItem('userRole');
+        
+        if (isLoggedIn === 'true' && sessionExpiry && new Date().getTime() < parseInt(sessionExpiry)) {
+            // Session is still valid, redirect to appropriate page
+            if (userRole === 'super_admin') {
+                window.location.href = 'super-admin.html';
+            } else if (userRole === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'menu.html';
+            }
+        } else if (sessionExpiry && new Date().getTime() >= parseInt(sessionExpiry)) {
+            // Session expired, clear all data
+            clearSession();
+        }
+    }
+
+    // Clear expired session
+    function clearSession() {
+        localStorage.removeItem('isLoggedIn');
+        localStorage.removeItem('sessionExpiry');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userEmail');
+        localStorage.removeItem('restaurantId');
+        localStorage.removeItem('userFullName');
+        localStorage.removeItem('userRole');
+    }
+
+    // PWA Install functionality
+    let deferredPrompt;
+    
+    window.addEventListener('beforeinstallprompt', (e) => {
+        // Prevent Chrome 67 and earlier from automatically showing the prompt
+        e.preventDefault();
+        // Stash the event so it can be triggered later.
+        deferredPrompt = e;
+        // Install button is always visible, just enable it
+        document.getElementById('installBtn').disabled = false;
+        document.getElementById('installBtn').classList.remove('opacity-50');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+        if (deferredPrompt) {
+            // Show the install prompt
+            deferredPrompt.prompt();
+            // Wait for the user to respond to the prompt
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`User response to the install prompt: ${outcome}`);
+            if (outcome === 'accepted') {
+                // User accepted the install prompt
+                document.getElementById('installBtn').innerHTML = '✅ تم تثبيت التطبيق بنجاح!';
+                document.getElementById('installBtn').disabled = true;
+                document.getElementById('installBtn').classList.add('opacity-50');
+            }
+            // We no longer need the prompt. Clear it up.
+            deferredPrompt = null;
+        } else {
+            // Fallback for browsers that don't support install prompt
+            alert('يمكنك تثبيت التطبيق من خلال قائمة المتصفح (إضافة إلى الشاشة الرئيسية)');
+        }
+    });
+
+    window.addEventListener('appinstalled', (evt) => {
+        console.log('التطبيق تم تثبيته بنجاح!');
+        document.getElementById('installBtn').innerHTML = '✅ تم التثبيت بنجاح!';
+        document.getElementById('installBtn').disabled = true;
+        document.getElementById('installBtn').classList.add('opacity-50', 'cursor-not-allowed');
+        document.querySelector('#installContainer p').innerHTML = 'يمكنك الآن استخدام التطبيق من الشاشة الرئيسية';
+    });
+
+    // Toggle password visibility
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = event.target;
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            icon.textContent = '👁️';
+        }
+    }
+
+    // Show error message
+    function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.textContent = message;
+        errorDiv.classList.add('show');
+        setTimeout(() => errorDiv.classList.remove('show'), 5000);
+    }
+
+    // Show success message
+    function showSuccess(message) {
+        const successDiv = document.getElementById('successMessage');
+        successDiv.textContent = message;
+        successDiv.classList.add('show');
+        setTimeout(() => successDiv.classList.remove('show'), 5000);
+    }
+
+    // Clear messages
+    function clearMessages() {
+        document.getElementById('errorMessage').classList.remove('show');
+        document.getElementById('successMessage').classList.remove('show');
+    }
+
+    // Hash password function
+    async function hashPassword(password) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Verify password against hash
+    async function verifyPassword(password, hash) {
+        const hashedInput = await hashPassword(password);
+        return hashedInput === hash;
+    }
+
+    // Save Supabase config
+    function saveSupabaseConfig() {
+        const url = document.getElementById('supabaseUrl')?.value.trim();
+        const key = document.getElementById('supabaseKey')?.value.trim();
+
+        if (!url || !key) {
+            showError('❌ الرجاء إدخال URL و API Key');
+            return;
+        }
+
+        localStorage.setItem('supabaseUrl', url);
+        localStorage.setItem('supabaseKey', key);
+        location.reload();
+    }
+
+    // Handle login
+    async function handleLogin(event) {
+        event.preventDefault();
+        clearMessages();
+
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const rememberMe = document.getElementById('rememberMe').checked;
+        const btn = document.getElementById('loginBtn');
+
+        if (!email || !password) {
+            showError('❌ الرجاء إدخال البريد وكلمة المرور');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span>جاري...';
+
+        try {
+            // Get user by email
+            const users = await api.get('users', `email=eq.${encodeURIComponent(email)}`);
+            
+            if (!users || (Array.isArray(users) && users.length === 0)) {
+                throw new Error('بيانات دخول غير صحيحة');
+            }
+
+            const user = Array.isArray(users) ? users[0] : users;
+            
+            let passwordMatch = false;
+            
+            // Check if user is super admin
+            if (user.is_super_admin === true || user.role === 'super_admin') {
+                // Verify password using hash for super admin
+                if (user.password_hash) {
+                    passwordMatch = await verifyPassword(password, user.password_hash);
+                }
+            } else {
+                // Get restaurant settings to verify password for regular users
+                const settings = await api.get('restaurant_settings', `restaurant_id=eq.${user.restaurant_id}`);
+                
+                if (settings && (Array.isArray(settings) ? settings.length > 0 : settings)) {
+                    const restaurantSettings = Array.isArray(settings) ? settings[0] : settings;
+                    passwordMatch = (password === restaurantSettings.password);
+                }
+            }
+            
+            if (!passwordMatch) {
+                throw new Error('بيانات دخول غير صحيحة');
+            }
+
+            session.setSession(user.id, user.restaurant_id, user.role, user.full_name);
+
+            if (rememberMe) {
+                localStorage.setItem('savedEmail', email);
+            }
+
+            showSuccess('✅ تم تسجيل الدخول بنجاح!');
+            
+            setTimeout(() => {
+                if (user.is_super_admin === true || user.role === 'super_admin') {
+                    window.location.href = 'super-admin.html';
+                } else if (user.role === 'admin') {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'menu.html';
+                }
+            }, 1000);
+        } catch (error) {
+            showError('❌ ' + (error.message || 'فشل تسجيل الدخول'));
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'تسجيل الدخول';
+        }
+    }
+
+    // Restore saved email
+    window.addEventListener('load', () => {
+        const savedEmail = localStorage.getItem('savedEmail');
+        if (savedEmail) {
+            const emailInput = document.getElementById('loginEmail');
+            if (emailInput) {
+                emailInput.value = savedEmail;
+            }
+        }
+    });
+</script>
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white text-center py-6 mt-10">
+        <div class="max-w-4xl mx-auto px-4">
+            <p class="mb-2 text-sm">تم التطوير بواسطة شركة العبد للبرمجيات</p>
+            <p class="mb-2 text-sm">Developed by Al-Abd Software Company</p>
+            <p class="mb-2 text-sm">م. عبدالله هاني</p>
+            <p class="mb-2 text-sm">Eng. Abdullah Hani</p>
+            <p class="mb-2 text-sm">ت. 01220200747</p>
+            <p class="mb-3 text-sm">Tel. 01220200747</p>
+            <p class="text-xs border-t border-gray-700 pt-3">جميع الحقوق محفوظة © | All Rights Reserved ©</p>
+        </div>
+    </footer>
+</body>
+</html>
